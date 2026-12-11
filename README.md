@@ -19,13 +19,13 @@ This build is shared with classmates and people I know. It is not official Lume.
 
 个人圈子分享版，路人谨慎下载。 / Personal-circle build. Strangers should download with care.
 
-修改版安装包：[CLDK-setup-1.1.6.exe](https://github.com/benmo-bf/lumedesktopplus/raw/installer/CLDK-setup-1.1.6.exe)（未签名，2026-12-11，93,178,761 字节，SHA-256 `D735169082CF4DE5D1E1985366B05B0992D6DD57E0BAA8C8344B5263CE3E2940`）。安装包显示名、快捷方式、窗口标题和界面文案是 CLDK，没有产品账号登录。源码在 `main`。
+修改版安装包：[CLDK-setup-1.1.6.exe](https://github.com/benmo-bf/CLDK-clear-desktop/raw/installer/CLDK-setup-1.1.6.exe)（未签名，2026-12-11，93,178,761 字节，SHA-256 `D735169082CF4DE5D1E1985366B05B0992D6DD57E0BAA8C8344B5263CE3E2940`）。安装包显示名、快捷方式、窗口标题和界面文案是 CLDK，没有产品账号登录。源码在 `main`。
 
 原作者的官方签名安装包单独在原仓库：[LumeSetup-1.1.6.exe](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe)（[版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.6)）。92,933,144 字节，SHA-256 `f2e5d85e15f4102e69e3e289204aa49f1039f32f6795127fb251b42135c50558`，2026-12-05 由 HloongDev 发布。
 
 ## 本仓库改了什么
 
-修改时间 2026-12-11，仓库 [benmo-bf/lumedesktopplus](https://github.com/benmo-bf/lumedesktopplus)。其余功能仍是原作者的代码。
+修改时间 2026-12-11，仓库 [benmo-bf/CLDK-clear-desktop](https://github.com/benmo-bf/CLDK-clear-desktop)。其余功能仍是原作者的代码。
 
 - **收纳项右键改为 Windows 菜单。** 点在文件、文件夹或快捷方式上打开系统菜单，底部加「移出收纳」，只去掉收纳条目，不删除文件。标题、标签和空白处仍是原来的收纳菜单。选中图标后按菜单键或 Shift+F10 走同一条路径。见 `native-rebuild/platform/windows/organizer/shell_context_menu.cpp`、`native-rebuild/apps/shell/organizer_session.cpp`。
 - **Windows 11 先出简略菜单。** 系统版本不低于 22000、且没有按着 Shift 时，菜单是未展开的简略项，并跟随系统应用的明暗色。按住 Shift，或点「显示更多选项」，才打开完整菜单。见 `shell_context_menu.cpp`。
