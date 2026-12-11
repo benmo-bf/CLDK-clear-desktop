@@ -107,7 +107,7 @@ float DockWindow::Magnification(float distance, float spacing) {
 }
 std::size_t DockWindow::DropSlot(const std::vector<dock::Item>& items, float x, std::size_t skip, float spacing) {
     // Count the other pinned items whose centre lies left of x; before the
-    // first pinned item (over the launchpad or Lume) the slot is 0.
+    // first pinned item (over the launchpad or CLDK) the slot is 0.
     std::size_t slot = 0;
     for (std::size_t i = 0; i < items.size(); ++i) {
         if (i == skip || items[i].kind != dock::Kind::Pinned) continue;
@@ -320,9 +320,9 @@ struct DockWindow::Impl {
     bool Create() {
         if (icons) return true;
         if (!Register(IconClass) || !Register(BarClass)) return false;
-        bar = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT, BarClass, L"Lume Dock",
+        bar = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT, BarClass, L"CLDK Dock",
                               WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance, this);
-        icons = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, IconClass, L"Lume Dock", WS_POPUP,
+        icons = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, IconClass, L"CLDK Dock", WS_POPUP,
                                 0, 0, 1, 1, nullptr, nullptr, instance, this);
         if (!bar || !icons) { Stop(); return false; }
         if(!window_layer::Register(icons,window_layer::Kind::Desktop)||
@@ -514,7 +514,7 @@ struct DockWindow::Impl {
         if (!icons || !bar || !visible) return;
         // Explorer can hide either layered window during a desktop-host
         // restart. Reinsert both windows as one pair and explicitly show
-        // them so a refresh can recover without restarting Lume.
+        // them so a refresh can recover without restarting CLDK.
         const bool wasCovered = desktopLayer.Covered();
         desktopLayer.Place();
         if (desktopLayer.Covered() == wasCovered) return;
@@ -842,7 +842,7 @@ struct DockWindow::Impl {
             if (!Register(PreviewClass)) return;
             // Accept input: WS_EX_TRANSPARENT would send preview clicks through.
             preview = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST,
-                PreviewClass, L"Lume Dock 窗口预览", WS_POPUP, 0, 0, 1, 1, icons, nullptr, instance, this);
+                PreviewClass, L"CLDK Dock 窗口预览", WS_POPUP, 0, 0, 1, 1, icons, nullptr, instance, this);
             if (!preview) return;
             window_layer::Register(preview,window_layer::Kind::Popup,icons);
             previewCanvas = std::make_unique<WidgetCanvas>();
@@ -1094,7 +1094,7 @@ struct DockWindow::Impl {
         if (ghost) return true;
         if (!Register(GhostClass)) return false;
         ghost = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOPMOST,
-                                GhostClass, L"Lume Dock", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance, this);
+                                GhostClass, L"CLDK Dock", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance, this);
         if (!ghost) return false;
         window_layer::Register(ghost,window_layer::Kind::Popup,icons);
         ghostCanvas = std::make_unique<WidgetCanvas>();
@@ -1279,7 +1279,7 @@ struct DockWindow::Impl {
         collectTarget = hit != None && items[hit].kind == dock::Kind::Collection &&
             items[dragged].kind == dock::Kind::Pinned ? hit : None;
         if (collectTarget != None) { discardTarget = None; Animate(); return; }
-        // Pinned icons and Lume can be dropped on the Recycle Bin to leave the Dock.
+        // Pinned icons and CLDK can be dropped on the Recycle Bin to leave the Dock.
         discardTarget = hit != None && hit != dragged && AcceptsDrop(hit) &&
             (items[dragged].kind == dock::Kind::Pinned || items[dragged].kind == dock::Kind::Lume ||
              items[dragged].kind == dock::Kind::StartMenu) ? hit : None;

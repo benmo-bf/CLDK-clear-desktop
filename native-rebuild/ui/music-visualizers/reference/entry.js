@@ -13925,7 +13925,7 @@ function reportError2(error) {
   failed = true;
   host.dataset.referenceState = "error";
   updateAudio();
-  console.error("[Lume reference]", error);
+  console.error("[cleardesktop reference]", error);
   if (parent !== window) parent.postMessage({ type: "lume-lyric-stage-error" }, origin);
 }
 var Boundary = class extends import_react.default.Component {

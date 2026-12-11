@@ -151,7 +151,7 @@ function Invoke-LumeCodeSignFile {
         $existing.SignerCertificate.Subject -ceq $Context.Subject -and $existing.TimeStamperCertificate
     if (-not $reused) {
         $arguments = @('sign', '/fd', 'SHA256', '/sha1', $Context.Thumbprint, '/s', 'My',
-            '/tr', $Context.TimestampUrl, '/td', 'SHA256', '/d', 'Lume')
+            '/tr', $Context.TimestampUrl, '/td', 'SHA256', '/d', 'CLDK')
         if ($Context.CertificateStoreLocation -eq 'LocalMachine') { $arguments += '/sm' }
         $arguments += $resolved
         & $Context.SignToolPath @arguments | ForEach-Object { Write-Host $_ }

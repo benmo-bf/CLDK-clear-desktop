@@ -143,7 +143,7 @@ std::vector<std::wstring> detail::OrganizerIconPathsForViewport(const organizer:
 }
 struct OrganizerSession::Impl {
     struct Entry {
-        Entry(Impl& owner,std::string id):owner(owner),id(std::move(id)),window(owner.instance,L"Lume 图标收纳",Limits,Shelf(WidgetWindowPorts{
+        Entry(Impl& owner,std::string id):owner(owner),id(std::move(id)),window(owner.instance,L"CLDK 图标收纳",Limits,Shelf(WidgetWindowPorts{
             [this](WidgetCanvas& canvas,float w,float h){
                 if(const auto* c=Collection()){
                     const auto now=GetTickCount64();
@@ -1041,7 +1041,7 @@ struct OrganizerSession::Impl {
             // On an icon (or the Menu key with one focused) the menu acts on it:
             // a click outside the current selection selects just that icon.
             // Files, folders and shortcuts then get Explorer's menu. The rest of
-            // the box (title, tabs, empty padding) keeps Lume's own menu.
+            // the box (title, tabs, empty padding) keeps CLDK's own menu.
             bool item=false;
             std::optional<std::size_t> hitIndex;
             if(GET_X_LPARAM(l)==-1&&GET_Y_LPARAM(l)==-1)item=view.selected.has_value()||!interaction.Selected().empty();

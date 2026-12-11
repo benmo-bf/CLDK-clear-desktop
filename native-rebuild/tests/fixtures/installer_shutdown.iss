@@ -1,6 +1,6 @@
 [Setup]
 AppId=LumeInstallerShutdownIsolatedVerification
-AppName=Lume Installer Shutdown Verification
+AppName=CLDK Installer Shutdown Verification
 AppVersion=1
 DefaultDirName={tmp}\LumeInstallerShutdownVerification
 PrivilegesRequired=lowest

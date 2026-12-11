@@ -60,11 +60,11 @@ public static class LumeWallpaperActiveProbe {
             r.stage="create-hidden-window";
             // Hidden WS_CHILD plus the same clipping and tool/noactivate styles.
             // Unlike the product, no SWP_SHOWWINDOW is used: existing wallpaper remains visible.
-            host=CreateWindowEx(0x08000080,"STATIC","Lume temporary attachment probe",0x46000000,
+            host=CreateWindowEx(0x08000080,"STATIC","CLDK temporary attachment probe",0x46000000,
                 0,0,1,1,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
             if(host==IntPtr.Zero){
                 // WS_CHILD requires a parent at creation. Product starts as WS_POPUP.
-                host=CreateWindowEx(0x08000080,"STATIC","Lume temporary attachment probe",0x86000000,
+                host=CreateWindowEx(0x08000080,"STATIC","CLDK temporary attachment probe",0x86000000,
                     -32000,-32000,1,1,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
             }
             if(host==IntPtr.Zero){r.error="HOST_CREATE_FAILED:"+Marshal.GetLastWin32Error();return r;}
@@ -90,7 +90,7 @@ public static class LumeWallpaperActiveProbe {
 '@
 if (-not ('LumeWallpaperActiveProbe' -as [type])) { Add-Type -TypeDefinition $nativeSource }
 $stamp=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,6)
-$prefix=Join-Path $OutputDirectory ('Lume-Wallpaper-Active-'+$stamp)
+$prefix=Join-Path $OutputDirectory ('CLDK-Wallpaper-Active-'+$stamp)
 function Invoke-PlayerProbe([string]$Name,[string[]]$Arguments) {
     $result=[ordered]@{name=$Name;started=$false;timedOut=$false;exitCode=$null;error=$null;log=$null}
     $process=$null
@@ -132,7 +132,7 @@ if(Test-Path -LiteralPath $mpv -PathType Leaf){
 }
 $report=[ordered]@{schema='lume-wallpaper-active-v1';createdUtc=[DateTime]::UtcNow.ToString('o');
     attachment=$attachment;playerExists=(Test-Path -LiteralPath $mpv -PathType Leaf);playerChecks=$checks;
-    limitations=@('Hidden temporary window: no visible desktop rendering tested.','No Explorer creation message or z-order changes.','Software decode is not embedded GPU rendering.','No protected-media loopback or Lume Job/IPC test.','A passing probe does not prove the entire wallpaper path works.')}
+    limitations=@('Hidden temporary window: no visible desktop rendering tested.','No Explorer creation message or z-order changes.','Software decode is not embedded GPU rendering.','No protected-media loopback or CLDK Job/IPC test.','A passing probe does not prove the entire wallpaper path works.')}
 $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath ($prefix+'.json') -Encoding UTF8
 Write-Host ('REPORT='+$prefix+'.json')
 Write-Host ('ATTACH_STAGE='+$attachment.stage+' ERROR='+$attachment.error+' CLEANUP='+$attachment.hostDestroyed)

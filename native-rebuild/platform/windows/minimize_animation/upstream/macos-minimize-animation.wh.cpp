@@ -242,7 +242,7 @@ std::atomic<bool> g_unhideEnabled{true};
 std::atomic<bool> g_classicEngine{false};
 
 // --- UNLOAD COORDINATION ---
-// Lume unmaps the mod DLL right after uninit, so any worker thread still
+// CLDK unmaps the mod DLL right after uninit, so any worker thread still
 // running mod code at that point would crash its host process. Workers register
 // here and abort promptly once g_unloading is set; Wh_ModBeforeUninit waits for
 // the count to drain before the DLL goes away. (MINE's drain model is kept in
@@ -1964,7 +1964,7 @@ void Wh_ModSettingsChanged() {
     MacGenieLoadSettings();
 }
 
-// Lume unmaps the mod DLL right after Wh_ModUninit returns, so any worker
+// CLDK unmaps the mod DLL right after Wh_ModUninit returns, so any worker
 // thread still running mod code would crash its host. Signal workers to abort and
 // wait for them to drain before any shared renderer or cache state is released.
 void Wh_ModBeforeUninit() {

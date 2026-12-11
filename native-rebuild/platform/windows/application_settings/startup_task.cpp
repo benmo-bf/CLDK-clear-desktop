@@ -38,7 +38,7 @@ bool Connect(ComPtr<ITaskService>& service, ComPtr<ITaskFolder>& root) {
 std::wstring StartupTaskName() {
     // One task per Windows user: the task namespace is shared by the machine.
     const auto user = UserName();
-    return user.empty() ? std::wstring{} : L"cleardesktop Startup (" + user + L")";
+    return user.empty() ? std::wstring{} : L"CLDK Startup (" + user + L")";
 }
 
 bool EnsureStartupTask(const std::wstring& executable, const std::wstring& arguments) {
@@ -55,8 +55,8 @@ bool EnsureStartupTask(const std::wstring& executable, const std::wstring& argum
 
         ComPtr<IRegistrationInfo> info;
         if (SUCCEEDED(task->get_RegistrationInfo(&info))) {
-            info->put_Author(_bstr_t(L"cleardesktop"));
-            info->put_Description(_bstr_t(L"Starts cleardesktop and its wallpaper as soon as you sign in."));
+            info->put_Author(_bstr_t(L"CLDK"));
+            info->put_Description(_bstr_t(L"Starts CLDK and its wallpaper as soon as you sign in."));
         }
         ComPtr<IPrincipal> principal;
         if (FAILED(task->get_Principal(&principal)) ||
@@ -69,7 +69,7 @@ bool EnsureStartupTask(const std::wstring& executable, const std::wstring& argum
         settings->put_StartWhenAvailable(VARIANT_TRUE);
         settings->put_DisallowStartIfOnBatteries(VARIANT_FALSE);
         settings->put_StopIfGoingOnBatteries(VARIANT_FALSE);
-        // The default limit (72 hours) would end Lume; PT0S means none.
+        // The default limit (72 hours) would end CLDK; PT0S means none.
         settings->put_ExecutionTimeLimit(_bstr_t(L"PT0S"));
         // Task Scheduler starts programs below normal priority by default (7).
         settings->put_Priority(4);

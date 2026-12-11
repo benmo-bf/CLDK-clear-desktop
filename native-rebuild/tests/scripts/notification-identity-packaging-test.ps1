@@ -14,7 +14,7 @@ function Reject([scriptblock]$Action, [string]$Reason) {
     Check $failed $Reason
 }
 function New-FixtureConfig {
-    return [pscustomobject]@{name='Lume.Desktop.NotificationIdentity';publisher='CN=Lume & Partners';applicationId='LumeShell';version='1.0.9.0'}
+    return [pscustomobject]@{name='Lume.Desktop.NotificationIdentity';publisher='CN=CLDK & Partners';applicationId='LumeShell';version='1.0.9.0'}
 }
 function New-FixtureManifest($Config) {
     $xml = Get-Content -LiteralPath (Join-Path $identityRoot 'AppxManifest.xml.in') -Raw
@@ -214,7 +214,7 @@ try {
         $failure = ''
         try { & $builder -IdentityDirectory $builderFixtureRoot -OutputPath $builderOutput | Out-Null }
         catch { $failure = $_.Exception.Message }
-        Check ($failure -ceq 'The generated manifest is not the expected Lume notification identity.') "Identity builder must reject missing $capabilityName before selecting SDK tools or creating a package."
+        Check ($failure -ceq 'The generated manifest is not the expected CLDK notification identity.') "Identity builder must reject missing $capabilityName before selecting SDK tools or creating a package."
         Check (-not (Test-Path -LiteralPath $builderOutput)) 'Rejected identity validation unexpectedly produced a package.'
     }
 } finally {

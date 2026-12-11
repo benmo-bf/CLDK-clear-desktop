@@ -100,7 +100,7 @@ bool LoadKey(const std::string& root, Key& key, std::string& error, bool create)
         }
         if (!Random(key.data(), key.size())) { error = "WALLPAPER_PROTECTION_RANDOM"; return false; }
         DATA_BLOB plain{static_cast<DWORD>(key.size()), key.data()}, encoded{};
-        if (!CryptProtectData(&plain, L"Lume native wallpaper cache", nullptr, nullptr, nullptr,
+        if (!CryptProtectData(&plain, L"CLDK native wallpaper cache", nullptr, nullptr, nullptr,
             CRYPTPROTECT_UI_FORBIDDEN, &encoded)) {
             SecureZeroMemory(key.data(), key.size()); error = "WALLPAPER_PROTECTION_DPAPI"; return false;
         }
@@ -177,7 +177,7 @@ public:
         std::vector<unsigned char> object(length); Key derived{};
         if (ok) ok = BCryptCreateHash(hmac, &hash, object.data(), length, const_cast<PUCHAR>(master.data()),
             static_cast<ULONG>(master.size()), 0) >= 0;
-        const unsigned char domain[] = "Lume native wallpaper v2";
+        const unsigned char domain[] = "CLDK native wallpaper v2";
         if (ok) ok = BCryptHashData(hash, const_cast<PUCHAR>(domain), sizeof(domain), 0) >= 0 &&
             BCryptHashData(hash, const_cast<PUCHAR>(salt), 16, 0) >= 0 &&
             BCryptFinishHash(hash, derived.data(), static_cast<ULONG>(derived.size()), 0) >= 0;
@@ -401,7 +401,7 @@ TransferResult Transfer(std::string urlText, const std::atomic<bool>& cancel, bo
     std::optional<ByteRange> range = std::nullopt) {
     auto url = ParseUrl(urlText, loopback);
     if (!url) return {false, false, 0, 0, "WALLPAPER_DOWNLOAD_URL_INVALID"};
-    Internet session(WinHttpOpen(L"Lume/1.1.6 (Windows wallpaper)",
+    Internet session(WinHttpOpen(L"CLDK/1.1.6 (Windows wallpaper)",
         url->local ? WINHTTP_ACCESS_TYPE_NO_PROXY : WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC));
     if (!session.value) return {false, true, 0, 0, "WALLPAPER_HTTP_SESSION"};

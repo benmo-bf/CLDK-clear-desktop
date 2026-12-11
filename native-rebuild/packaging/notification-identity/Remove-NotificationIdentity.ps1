@@ -14,4 +14,4 @@ foreach ($package in @(Get-AppxPackage -Name $identityConfig.name | Where-Object
     Remove-AppxPackage -Package $package.PackageFullName -ErrorAction Stop
     ++$removed
 }
-Write-Output "Removed matching current-user Lume notification identities: $removed"
+Write-Output "Removed matching current-user CLDK notification identities: $removed"

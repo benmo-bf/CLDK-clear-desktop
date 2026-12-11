@@ -37,7 +37,7 @@ foreach ($existing in @(Get-AppxPackage -Name $identityConfig.name | Where-Objec
     $action = Get-LumeIdentityRegistrationAction $existing $identityConfig $existingExternalPath $installRoot (-not $DevelopmentRegistration)
     if ($action -eq 'current' -and [string]$existing.Status -in @('Ok', '0')) {
         Write-RegistrationLog ('Reused registered identity ' + $existing.Version + ' at ' + $installRoot + '; bundled version=' + $identityConfig.version)
-        Write-Output 'The matching identity is already registered for this user and installation. Restart Lume to use it.'
+        Write-Output 'The matching identity is already registered for this user and installation. Restart CLDK to use it.'
         return
     }
     if ($action -eq 'current') { Write-RegistrationLog ('Matching identity needs repair; status=' + $existing.Status) }
@@ -62,7 +62,7 @@ if ($DevelopmentRegistration) {
         # Only retry resource-in-use for this verified, owned target package.
         $busy = $_.Exception.HResult -eq -2147009278 -or $_.ToString() -match '(?i)0x80073D02'
         if (-not $CloseRunningLume -or -not $busy) { throw }
-        Write-RegistrationLog '0x80073D02: retrying after Windows closes only the target Lume package.'
+        Write-RegistrationLog '0x80073D02: retrying after Windows closes only the target CLDK package.'
         Add-AppxPackage -Path $signedPackage -ExternalLocation $installRoot -ForceTargetApplicationShutdown -ErrorAction Stop
     }
 }
@@ -75,7 +75,7 @@ $registered = @(Get-AppxPackage -Name $identityConfig.name | Where-Object {
 })
 if ($registered.Count -ne 1) { throw 'Registration finished without one matching current-user external-location identity.' }
 Write-RegistrationLog ('Registered and verified ' + $identityConfig.version + ' at ' + $installRoot)
-Write-Output 'Lume notification identity registered for the current user. Restart Lume; notification access remains controlled by the user.'
+Write-Output 'CLDK notification identity registered for the current user. Restart CLDK; notification access remains controlled by the user.'
 } catch {
     Write-RegistrationLog ('FAILED phase=' + $phase + '; HRESULT=0x' + $_.Exception.HResult.ToString('X8') + '; ' + ($_ | Out-String))
     throw

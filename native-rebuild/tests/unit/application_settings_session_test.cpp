@@ -164,9 +164,9 @@ void VerifyPreferenceSaveOnExit() {
         auto file = std::make_shared<File>();
         file->value = {ReadStatus::Loaded, EncodePreferences({"zh-CN", false, true})};
         auto startup = std::make_shared<Startup>();
-        startup->value = EnabledStartupEntry(*StartupCommand(L"C:/Lume/LumeShell.exe"));
+        startup->value = EnabledStartupEntry(*StartupCommand(L"C:/CLDK/LumeShell.exe"));
         ApplicationSettingsOptions options; options.verification = true;
-        options.testPorts = {file, startup, std::make_shared<Transport>(), L"C:/Lume/LumeShell.exe"};
+        options.testPorts = {file, startup, std::make_shared<Transport>(), L"C:/CLDK/LumeShell.exe"};
         std::atomic<bool> entered{false}, release{false};
         int notifications = 0;
         ApplicationSettingsSession session(GetModuleHandleW(nullptr), options,

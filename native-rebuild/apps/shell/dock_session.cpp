@@ -202,7 +202,7 @@ struct DockSession::Impl {
                     const HWND window = options.managerWindow();
                     std::vector<dock::ProgramWindow> result;
                     if (window && IsWindowVisible(window))
-                        result.push_back({target, "cleardesktop", reinterpret_cast<std::uint64_t>(window), IsIconic(window) != FALSE});
+                        result.push_back({target, "CLDK", reinterpret_cast<std::uint64_t>(window), IsIconic(window) != FALSE});
                     return result;
                 }
                 return dock_sources::ProgramWindowsFor(target);
@@ -545,7 +545,7 @@ struct DockSession::Impl {
         if (!icons.SetPaths(unique, [target,pending=iconNotificationPending] {
                 if(!pending->exchange(true)&&!PostMessageW(target,IconsUpdated,0,0))pending->store(false);
             }, iconPixels))
-            OutputDebugStringW(L"Lume Dock icon cache update rejected\n");
+            OutputDebugStringW(L"CLDK Dock icon cache update rejected\n");
     }
     void ResolveTargets() {
         targets.clear();
@@ -590,7 +590,7 @@ struct DockSession::Impl {
         // and collections on the left.
         const bool managerOpen = managerVisible && managerVisible();
         if (managerOpen && options.managerWindow && !lumePath.empty())
-            running.push_back({lumePath, "cleardesktop", false, reinterpret_cast<std::uint64_t>(options.managerWindow())});
+            running.push_back({lumePath, "CLDK", false, reinterpret_cast<std::uint64_t>(options.managerWindow())});
         auto next = dock::DockItemsFor(prefs, targets, running, pathKey, lumePath, managerOpen, collectionTargets);
         for (auto& item : next)
             if (item.kind == dock::Kind::Lume) item.running = managerOpen;
@@ -820,7 +820,7 @@ struct DockSession::Impl {
             if (w == SettleTimer) KillTimer(hwnd, SettleTimer);
             if (self->gameIdle && !self->summoned) return 0;
             self->Refresh();
-            if(self->ready&&!self->icons.RetryMissing())OutputDebugStringW(L"Lume Dock icon recovery rejected\n");
+            if(self->ready&&!self->icons.RetryMissing())OutputDebugStringW(L"CLDK Dock icon recovery rejected\n");
             return 0;
         }
         return DefWindowProcW(hwnd, message, w, l);
@@ -1268,7 +1268,7 @@ struct DockSession::Impl {
         UpdateIcons();
         return true;
     }
-    // A Lume, pinned, or running Dock icon dropped into the primary sequence.
+    // A CLDK, pinned, or running Dock icon dropped into the primary sequence.
     // DockWindow has already resolved both persisted slots from that preview.
     void Place(std::size_t index, std::size_t pinnedSlot, std::size_t lumePosition) {
         if (index >= items.size()) return;

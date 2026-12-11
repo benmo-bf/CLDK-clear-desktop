@@ -21,7 +21,7 @@ function Assert-LumeIdentityConfig($Config) {
     if ($Config.name -cne 'Lume.Desktop.NotificationIdentity' -or $Config.applicationId -cne 'LumeShell' -or
         $Config.publisher -isnot [string] -or [string]::IsNullOrWhiteSpace($Config.publisher) -or
         $Config.publisher.Length -gt 2048 -or $Config.publisher -match '[\x00-\x1f]' -or
-        $Config.version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid Lume notification identity metadata.' }
+        $Config.version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid CLDK notification identity metadata.' }
     $parsedVersion = [version]$Config.version
     if ($parsedVersion.Major -gt 65535 -or $parsedVersion.Minor -gt 65535 -or $parsedVersion.Build -gt 65535 -or
         $parsedVersion.Revision -gt 65535) { throw 'Identity version exceeds the MSIX version field bounds.' }
@@ -147,7 +147,7 @@ function Assert-LumeIdentityManifest([Xml.XmlDocument]$Manifest, $Config, [strin
         -not $identity -or -not $app -or $identity.Name -cne $Config.name -or
         $identity.Publisher -cne $Config.publisher -or $identity.Version -cne $ExpectedVersion -or
         $app.Id -cne $Config.applicationId -or $app.Executable -cne 'LumeShell.exe') {
-        throw 'The identity package does not match this Lume build.'
+        throw 'The identity package does not match this CLDK build.'
     }
     foreach ($required in @(
         '/p:Package/p:Properties/uap10:AllowExternalContent[text()="true"]',

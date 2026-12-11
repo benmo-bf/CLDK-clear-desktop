@@ -1,4 +1,4 @@
-// After Lume unhooks it, Windows keeps the minimize hook DLL loaded in idle
+// After CLDK unhooks it, Windows keeps the minimize hook DLL loaded in idle
 // processes (for example the Now Playing service) until they next run a
 // message loop, so it cannot be replaced. A loaded DLL can still be renamed:
 // move it aside so the new file can be written; leftovers go next time.
@@ -32,18 +32,18 @@ var
   ResultCode: Integer;
 begin
   Result := '';
-  Log('正在关闭此安装目录中的旧版 cleardesktop。');
+  Log('正在关闭此安装目录中的旧版 CLDK。');
   try
     ExtractTemporaryFile('LumeSetupShutdown.exe');
     if not Exec(ExpandConstant('{tmp}\LumeSetupShutdown.exe'),
       '--directory "' + ExpandConstant('{app}\.') + '"',
       ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, ResultCode) then
-      Result := '无法启动 cleardesktop 退出工具，请重试安装。'
+      Result := '无法启动 CLDK 退出工具，请重试安装。'
     else if ResultCode = 2 then
       Result := '无法验证此安装目录，请选择有效的安装文件夹后重试。安装文件尚未更改。'
     else if (ResultCode <> 0) and (ResultCode <> 10) then
-      Result := '未能关闭此安装目录中的 cleardesktop，请退出旧版后重试。安装文件尚未更改。';
-    Log('Lume 退出工具结果：' + IntToStr(ResultCode));
+      Result := '未能关闭此安装目录中的 CLDK，请退出旧版后重试。安装文件尚未更改。';
+    Log('CLDK 退出工具结果：' + IntToStr(ResultCode));
     if Result = '' then
     begin
       MoveAsideLockedFile('LumeMinimizeHook64.dll');
@@ -51,6 +51,6 @@ begin
     end;
   except
     Log(GetExceptionMessage);
-    Result := '无法运行 cleardesktop 退出工具，请重试安装。';
+    Result := '无法运行 CLDK 退出工具，请重试安装。';
   end;
 end;

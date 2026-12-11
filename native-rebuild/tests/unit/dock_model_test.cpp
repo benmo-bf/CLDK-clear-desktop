@@ -125,12 +125,12 @@ int main() {
     Check(PageItems(many, 0).size() == 21 && PageItems(many, 2).size() == 3 && PageItems(many, 2)[0].name == "42", "page slice");
     Check(PageItems(many, 9).size() == 3 && PageItems(many, -4).size() == 21, "out-of-range pages clamp");
 
-    // Dock: launchpad, Lume, pinned (running dot via resolved target), separator, other running programs.
+    // Dock: launchpad, CLDK, pinned (running dot via resolved target), separator, other running programs.
     const std::vector<std::string> pinned{"C:\\Users\\a\\Desktop\\Chrome.lnk", "C:\\Apps\\music.exe"};
     const std::vector<std::string> targets{"C:\\Program Files\\Chrome\\chrome.exe", "C:\\Apps\\music.exe"};
     const auto dockItems = DockItems(pinned, targets,
         {{"c:\\program files\\chrome\\CHROME.EXE", "Chrome"}, {"C:\\Apps\\editor.exe", "Editor"}, {"C:\\Apps\\editor.exe", "Editor"}}, key);
-    Check(dockItems.size() == 7, "launchpad, Lume, 2 pinned, separator, 2 running");
+    Check(dockItems.size() == 7, "launchpad, CLDK, 2 pinned, separator, 2 running");
     Check(dockItems[0].kind == Kind::Launchpad && dockItems[1].kind == Kind::Lume, "fixed first two items");
     Check(dockItems[2].kind == Kind::Pinned && dockItems[2].running && dockItems[2].name == "Chrome", "shortcut target matches running program");
     Check(dockItems[3].kind == Kind::Pinned && !dockItems[3].running, "idle pinned program has no dot");
@@ -167,10 +167,10 @@ int main() {
     Check(movedLume.size() == 4 && movedLume[0].kind == Kind::Launchpad &&
           movedLume[1].kind == Kind::Pinned && movedLume[2].kind == Kind::Lume &&
           movedLume[1].orderIndex == 0 && movedLume[2].orderIndex == 1,
-          "Lume follows its saved insertion slot");
+          "CLDK follows its saved insertion slot");
     Check(DockItems(pinned, targets, {}, key, false, 0).size() == 3 &&
           DockItems(pinned, targets, {}, key, false, 0)[1].kind == Kind::Pinned,
-          "Lume can be hidden without removing pinned items");
+          "CLDK can be hidden without removing pinned items");
     {
         Preferences manager;
         manager.showStartMenu = false;
@@ -182,18 +182,18 @@ int main() {
         const std::vector<RunningApp> other{{"C:\\Apps\\editor.exe", "Editor"}};
         const auto open = DockItemsFor(manager, targets, other, key, executable, true);
         Check(open.size() == 6 && open[3].kind == Kind::Separator && open[4].name == "Editor" &&
-              open[5].kind == Kind::Running && open[5].path == executable && open[5].name == "cleardesktop" && open[5].running,
+              open[5].kind == Kind::Running && open[5].path == executable && open[5].name == "CLDK" && open[5].running,
               "open manager appears after other running programs even when its pin is hidden");
         const auto closed = DockItemsFor(manager, targets, other, key, executable, false);
         Check(closed.size() == 5 && closed.back().name == "Editor", "closed manager leaves the running section");
         const auto quiet = DockItemsFor(manager, targets, {}, key, executable, false);
-        Check(quiet.size() == 3 && quiet.back().kind == Kind::Pinned, "resident widgets alone add no running Lume or separator");
+        Check(quiet.size() == 3 && quiet.back().kind == Kind::Pinned, "resident widgets alone add no running CLDK or separator");
         manager.lumeVisible = true;
         const auto both = DockItemsFor(manager, targets, other, key, executable, true);
         Check(both.size() == 7 && both[2].kind == Kind::Lume && both.back().kind == Kind::Running &&
-              MotionKey(both[2]) != MotionKey(both.back()), "fixed and running Lume have independent animation identities");
+              MotionKey(both[2]) != MotionKey(both.back()), "fixed and running CLDK have independent animation identities");
         auto duplicate = other;
-        duplicate.push_back({"c:\\lume\\LUME.EXE", "Lume"});
+        duplicate.push_back({"c:\\lume\\LUME.EXE", "CLDK"});
         Check(DockItemsFor(manager, targets, duplicate, key, executable, true).size() == both.size(),
               "self entry is deduplicated by path key");
         Check(DockItemsFor(manager, targets, other, key, {}, true).size() == closed.size() + 1,
@@ -275,7 +275,7 @@ int main() {
         Check(hidden.size() == 5 && hidden[0].kind == Kind::Launchpad && hidden[2].kind == Kind::Lume &&
               std::none_of(hidden.begin(), hidden.end(), [](const auto& item) {
                   return item.kind == Kind::Running || item.kind == Kind::Separator;
-              }), "hiding running apps removes every running entry and its separator but keeps fixed Lume");
+              }), "hiding running apps removes every running entry and its separator but keeps fixed CLDK");
         Check(hidden.size() == 5 && hidden[1].kind == Kind::Pinned && hidden[1].running &&
               hidden[1].target == resolved[0] && hidden[1].orderIndex == 0 &&
               hidden[3].kind == Kind::Pinned && hidden[3].running && hidden[3].target == resolved[1] &&
@@ -334,9 +334,9 @@ int main() {
           "pinning an already pinned path moves it");
     order.lumePosition = 2;
     Check(Unpin(order, "C:\\A\\2.exe", key) == Change::Changed && order.lumePosition == 1,
-          "removing a pinned item before Lume shifts its slot");
+          "removing a pinned item before CLDK shifts its slot");
     Check(PinAt(order, "C:\\A\\5.exe", 1, key) == Change::Changed && order.lumePosition == 2,
-          "inserting before Lume shifts its slot");
+          "inserting before CLDK shifts its slot");
     // Encoding round trip and strict decoding.
     prefs.enabled = true;
     prefs.frosted = true;
@@ -383,7 +383,7 @@ int main() {
     appearance.lumeVisible = false;
     appearance.lumePosition = 2;
     Check(Encode(appearance, text) && Decode(text, decoded, key) && !decoded.lumeVisible &&
-          decoded.lumePosition == 2, "Lume visibility and position survive save/reopen");
+          decoded.lumePosition == 2, "CLDK visibility and position survive save/reopen");
         Check(Decode("{\"version\":1,\"enabled\":true,\"frosted\":false,\"pinned\":[],\"added\":[]}", decoded, key) &&
           decoded.position == 50 && decoded.positionMode == lume::dock::PositionCenter && decoded.positionOffset == 0 &&
           decoded.bottomOffset == 0 && decoded.iconSpacing == 10,

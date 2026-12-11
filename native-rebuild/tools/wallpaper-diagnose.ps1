@@ -1,14 +1,14 @@
 ﻿param(
     # Optional: a video that should work (for example the MP4 the user dragged in).
     [string]$Video = '',
-    # Lume install folder; found from the uninstall registry when omitted.
+    # CLDK install folder; found from the uninstall registry when omitted.
     [string]$InstallDir = '',
-    # Also end leftover wallpaper players started from the Lume folder.
+    # Also end leftover wallpaper players started from the CLDK folder.
     [switch]$StopLeftovers
 )
-# Lume dynamic wallpaper diagnosis. Read-only, except that it starts short
-# test runs of Lume's own mpv.exe (ended by the script) and, only with
-# -StopLeftovers, ends mpv processes started from the Lume folder.
+# CLDK dynamic wallpaper diagnosis. Read-only, except that it starts short
+# test runs of CLDK's own mpv.exe (ended by the script) and, only with
+# -StopLeftovers, ends mpv processes started from the CLDK folder.
 # Writes a report to the desktop: lume-wallpaper-report.txt
 $ErrorActionPreference = 'Continue'
 $report = New-Object System.Collections.Generic.List[string]
@@ -24,8 +24,8 @@ foreach ($gpu in Get-CimInstance Win32_VideoController) { Say ("显卡: $($gpu.N
 if (-not $InstallDir) {
     foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall') {
         $hit = Get-ChildItem $root -ErrorAction SilentlyContinue | Get-ItemProperty -ErrorAction SilentlyContinue |
-            Where-Object { $_.DisplayName -like 'Lume*' -and $_.InstallLocation } | Select-Object -First 1
-        if ($hit) { $InstallDir = $hit.InstallLocation.TrimEnd('\'); Say ("Lume 版本: $($hit.DisplayVersion)"); break }
+            Where-Object { $_.DisplayName -like 'CLDK*' -and $_.InstallLocation } | Select-Object -First 1
+        if ($hit) { $InstallDir = $hit.InstallLocation.TrimEnd('\'); Say ("CLDK 版本: $($hit.DisplayVersion)"); break }
     }
 }
 if (-not $InstallDir) { $InstallDir = 'D:\lume' }
@@ -41,13 +41,13 @@ if (Test-Path -LiteralPath $mpv) {
     $zone = Get-Content -LiteralPath $mpv -Stream Zone.Identifier -ErrorAction SilentlyContinue
     if ($zone) { Say '注意: mpv.exe 带有“来自网络”标记' }
 } else {
-    Say '失败: mpv.exe 不存在。很可能被安全软件隔离或删除，请到安全软件的隔离区恢复并加入白名单，或重新安装 Lume。'
+    Say '失败: mpv.exe 不存在。很可能被安全软件隔离或删除，请到安全软件的隔离区恢复并加入白名单，或重新安装 CLDK。'
 }
 
 Section '2. 残留的壁纸播放器进程'
 $players = Get-CimInstance Win32_Process -Filter "Name='mpv.exe'" -ErrorAction SilentlyContinue
 $ours = @($players | Where-Object { $_.ExecutablePath -and $_.ExecutablePath -like "$InstallDir*" })
-Say ("Lume 的 mpv 进程数: " + $ours.Count)
+Say ("CLDK 的 mpv 进程数: " + $ours.Count)
 foreach ($p in $ours) {
     $age = [int]((Get-Date) - $p.CreationDate).TotalMinutes
     $media = if ($p.CommandLine -match '127\.0\.0\.1') { '下载壁纸(本机连接)' } elseif ($p.CommandLine) { '本地文件或空闲' } else { '未知' }
@@ -56,7 +56,7 @@ foreach ($p in $ours) {
 if ($ours.Count -gt 1) { Say '注意: 同时存在多个播放器，说明之前的取消/切换没有结束旧播放器。' }
 if ($StopLeftovers -and $ours.Count) {
     foreach ($p in $ours) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
-    Say '已结束上述播放器进程。请重新打开 Lume 后再试一次应用壁纸。'
+    Say '已结束上述播放器进程。请重新打开 CLDK 后再试一次应用壁纸。'
 }
 
 Section '3. 安全软件与网络工具'
@@ -67,7 +67,7 @@ $known = '360|ZhuDongFangYu|HipsDaemon|HipsTray|wsctrl|QQPCRTP|QQPCTray|kxetray|
 $tools = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match $known } | Select-Object -ExpandProperty ProcessName -Unique
 if ($tools) { Say ("正在运行的安全/加速/代理工具: " + ($tools -join ', ')) } else { Say '未发现常见安全/加速/代理工具进程' }
 
-# Small loopback server like Lume's protected media server (Range support, one thread per connection).
+# Small loopback server like CLDK's protected media server (Range support, one thread per connection).
 Add-Type -TypeDefinition @'
 using System; using System.IO; using System.Net; using System.Net.Sockets; using System.Text; using System.Threading;
 public sealed class LumeProbeServer {
@@ -92,7 +92,7 @@ public sealed class LumeProbeServer {
 }
 '@
 
-# Decodes the first frames the way Lume starts mpv, without showing a window.
+# Decodes the first frames the way CLDK starts mpv, without showing a window.
 # mpv keeps its log open for writing: read it without asking for exclusive access.
 function Read-Shared([string]$path) {
     try {
@@ -140,14 +140,14 @@ $canStart = $false
 if (Test-Path -LiteralPath $mpv) {
     $proc = Start-Process -FilePath $mpv -ArgumentList '--version' -PassThru -WindowStyle Hidden
     if ($proc.WaitForExit(10000) -and $proc.ExitCode -eq 0) { Say '成功: mpv.exe 可以启动'; $canStart = $true }
-    else { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }; Say '失败: mpv.exe 无法启动或被拦截（安全软件常见）。请把 Lume 安装目录加入白名单。' }
+    else { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }; Say '失败: mpv.exe 无法启动或被拦截（安全软件常见）。请把 CLDK 安装目录加入白名单。' }
 }
 
 Section '5. 播放测试视频'
 if (-not $Video) {
     Add-Type -AssemblyName System.Windows.Forms
     $dialog = New-Object System.Windows.Forms.OpenFileDialog
-    $dialog.Title = '选择一个 MP4 视频用于测试（比如之前拖进 Lume 的那个）'
+    $dialog.Title = '选择一个 MP4 视频用于测试（比如之前拖进 CLDK 的那个）'
     $dialog.Filter = '视频 (*.mp4;*.webm;*.mkv)|*.mp4;*.webm;*.mkv'
     if ($dialog.ShowDialog() -eq 'OK') { $Video = $dialog.FileName }
 }
@@ -162,16 +162,16 @@ if ($canStart -and $Video -and (Test-Path -LiteralPath $Video)) {
 
     Section '结论'
     if (-not $local.ok -and $software.ok) {
-        Say '关闭硬件解码后就能播放：显卡硬件解码卡住了。常见原因是虚拟显示器或远程软件（如网易 UU 远程 GameViewer、ToDesk、向日葵）或显卡驱动。请先退出这类软件再试，并更新显卡驱动；把报告发给开发者，Lume 将改为自动回退到软件解码。'
+        Say '关闭硬件解码后就能播放：显卡硬件解码卡住了。常见原因是虚拟显示器或远程软件（如网易 UU 远程 GameViewer、ToDesk、向日葵）或显卡驱动。请先退出这类软件再试，并更新显卡驱动；把报告发给开发者，CLDK 将改为自动回退到软件解码。'
     } elseif ($local.ok -and -not $remote.ok) {
-        if ($server.Requests -eq 0) { Say '播放器连不上本机地址 127.0.0.1：安全软件、代理或加速器拦截了 mpv.exe 的网络连接。请把 Lume 安装目录加入白名单，或暂时关闭这些工具后再试。' }
+        if ($server.Requests -eq 0) { Say '播放器连不上本机地址 127.0.0.1：安全软件、代理或加速器拦截了 mpv.exe 的网络连接。请把 CLDK 安装目录加入白名单，或暂时关闭这些工具后再试。' }
         else { Say '播放器连上了本机地址，但读取中断：可能是网络过滤驱动干扰了本机连接。请暂时关闭安全软件/加速器后再试。' }
     } elseif (-not $local.ok) {
-        Say '连本地文件都无法解码：播放器本身被拦截或显卡解码异常。请把 Lume 安装目录加入安全软件白名单，并更新显卡驱动。'
+        Say '连本地文件都无法解码：播放器本身被拦截或显卡解码异常。请把 CLDK 安装目录加入安全软件白名单，并更新显卡驱动。'
     } elseif ($remote.seconds -gt 8) {
-        Say '两种方式都能播放，但较慢：下载的壁纸可能在 Lume 的 10 秒限制内来不及出画面。请把报告发给开发者。'
+        Say '两种方式都能播放，但较慢：下载的壁纸可能在 CLDK 的 10 秒限制内来不及出画面。请把报告发给开发者。'
     } else {
-        Say '两种方式都正常：播放器与本机连接没问题，请把报告和 Lume 的报错截图一起发给开发者。'
+        Say '两种方式都正常：播放器与本机连接没问题，请把报告和 CLDK 的报错截图一起发给开发者。'
     }
 } elseif ($canStart) {
     Say '未选择测试视频，跳过播放测试。'

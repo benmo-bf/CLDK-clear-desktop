@@ -1,4 +1,4 @@
-# cleardesktop
+# CLDK
 
 **个人圈子分享版 / Shared inside a personal circle**
 
@@ -6,7 +6,7 @@
 
 This build is shared with classmates and people I know. It is not official Lume. If you found this page by chance, download with care: the installer is unsigned and is not the package published by the original author.
 
-本仓库是修改版，产品名是 **cleardesktop**，不是官方 Lume。原作者是 **Lume 作者**，原仓库是 [HloongDev/Lumedesktop](https://github.com/HloongDev/Lumedesktop)。“Lume”名称、标志和图标不在 AGPL 授权范围内，仍归原作者。这个修改版的窗口标题、托盘、安装包和快捷方式使用 cleardesktop，并换了一枚自己的图标。
+本仓库是修改版，产品名是 **CLDK**，不是官方 Lume。原作者是 **Lume 作者**，原仓库是 [HloongDev/Lumedesktop](https://github.com/HloongDev/Lumedesktop)。“Lume”名称、标志和图标不在 AGPL 授权范围内，仍归原作者。这个修改版的窗口标题、托盘、安装包和快捷方式使用 CLDK，并换了一枚自己的图标。
 
 ## 原作者
 
@@ -19,7 +19,7 @@ This build is shared with classmates and people I know. It is not official Lume.
 
 个人圈子分享版，路人谨慎下载。 / Personal-circle build. Strangers should download with care.
 
-修改版安装包：[cleardesktop-setup-1.1.6.exe](https://github.com/benmo-bf/lumedesktopplus/raw/installer/cleardesktop-setup-1.1.6.exe)（未签名，2026-12-11，93,173,696 字节，SHA-256 `5A0745F7DBA111B0BA75190956E331D2E7AFDD3F78757E5ADD17158A3005013A`）。安装包显示名、快捷方式和窗口标题是 cleardesktop。源码在 `main`。
+修改版安装包：[CLDK-setup-1.1.6.exe](https://github.com/benmo-bf/lumedesktopplus/raw/installer/CLDK-setup-1.1.6.exe)（未签名，2026-12-11，93,178,761 字节，SHA-256 `D735169082CF4DE5D1E1985366B05B0992D6DD57E0BAA8C8344B5263CE3E2940`）。安装包显示名、快捷方式、窗口标题和界面文案是 CLDK，没有产品账号登录。源码在 `main`。
 
 原作者的官方签名安装包单独在原仓库：[LumeSetup-1.1.6.exe](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe)（[版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.6)）。92,933,144 字节，SHA-256 `f2e5d85e15f4102e69e3e289204aa49f1039f32f6795127fb251b42135c50558`，2026-12-05 由 HloongDev 发布。
 
@@ -78,7 +78,7 @@ Copyright (C) 2026 Lume 作者
 
 你可以按 AGPL-3.0 的条款使用、研究、修改和再分发本程序。本程序不提供任何担保。
 AGPL-3.0 第 7 条允许保留商标条款：本授权不包括使用 “Lume” 名称、标志和图标的权利。
-这份修改版使用自己的名称 cleardesktop 和图标 `native-rebuild/packaging/cleardesktop.ico`。
+这份修改版使用自己的名称 CLDK 和图标 `native-rebuild/packaging/CLDK.ico`。
 
 程序中包含的第三方组件按各自的许可使用，清单和对应义务见 [`THIRD-PARTY.md`](THIRD-PARTY.md)，
 许可原文随代码放在对应目录里（`licenses/`、`*/licenses/`、`*NOTICE*`、`*SOURCES*`）。主要包括：

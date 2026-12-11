@@ -138,7 +138,7 @@ $explorer = @(Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Objec
 $gpu = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object {
     [pscustomobject]@{ name=$_.Name; driverVersion=$_.DriverVersion; status=$_.Status }
 })
-$lumeStatePath = Join-Path $env:LOCALAPPDATA 'Lume	askbar-state.json'
+$lumeStatePath = Join-Path $env:LOCALAPPDATA 'CLDK	askbar-state.json'
 $lumeState = $null
 $lumeStatePath = Join-Path (Join-Path $env:LOCALAPPDATA 'Lume') 'taskbar-state.json'
 if (Test-Path -LiteralPath $lumeStatePath) {

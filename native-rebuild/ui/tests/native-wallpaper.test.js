@@ -124,8 +124,8 @@ test("validated recording notices are delivered without reducing wallpaper succe
 const engagementFeedback=[
   ["WALLPAPER_STATS_UNAVAILABLE","统计暂不可用，请稍后重试","Statistics are unavailable. Please try again later."],
   ["WALLPAPER_LIKE_FAILED","喜欢操作失败，请稍后重试","Like operation failed. Please try again later."],
-  ["AUTH_REQUIRED","登录 cleardesktop 后可喜欢壁纸","Sign in to cleardesktop to like wallpapers"],
-  ["WALLPAPER_AUTH_REQUIRED","登录 cleardesktop 后可喜欢壁纸","Sign in to cleardesktop to like wallpapers"],
+  ["AUTH_REQUIRED","喜欢已关闭","Likes are turned off"],
+  ["WALLPAPER_AUTH_REQUIRED","喜欢已关闭","Likes are turned off"],
   ["WALLPAPER_DOWNLOAD_STATS_FAILED","壁纸已下载，下载数量记录失败","Wallpaper downloaded, but recording the download count failed."],
   ["DOWNLOAD_STATS_FAILED","壁纸已下载，下载数量记录失败","Wallpaper downloaded, but recording the download count failed."],
   ["WALLPAPER_DOWNLOAD_STATS_QUOTA","壁纸已下载，下载数量记录受服务端每日额度限制","Wallpaper downloaded, but recording the download count is limited by the server's daily quota."],
@@ -275,9 +275,9 @@ test("unknown, failed and mismatched engagement never leaks totals or another wa
     const state=engaged(selected,{...fields,likes:1234567,downloads:7654321,liked:true});
     assert.equal((sidebarOf(state).match(/<strong>--<\/strong>/g)||[]).length,2);
     assert.doesNotMatch(wallpaperDetail(state),/1234567|7654321/);
-    assert.match(wallpaperDetail(state),/data-wallpaper-action="like"[^>]*aria-pressed="false"[^>]*disabled/);
+    assert.doesNotMatch(wallpaperDetail(state),/data-wallpaper-action="like"/);
   }
-  assert.match(wallpaperDetail(selected),/data-wallpaper-action="like"[^>]*aria-pressed="false"[^>]*disabled/);
+  assert.doesNotMatch(wallpaperDetail(selected),/data-wallpaper-action="like"/);
   assert.doesNotMatch(wallpaperDetail(selected),/保存在本机|saved on this device/);
   const imported=reduce(selected,{type:"wallpaper-select",source:"local",id:"library-1"});
   assert.doesNotMatch(sidebarOf(imported),/data-wallpaper-count=/);
@@ -286,15 +286,14 @@ test("unknown, failed and mismatched engagement never leaks totals or another wa
 test("native ready account capability and both busy states gate the heart", () => {
   const selected=reduce(ready(),{type:"wallpaper-select",source:"official",id:"official-1"});
   const state=engaged(selected,{liked:true});
-  assert.match(wallpaperDetail(state),/data-wallpaper-action="like"[^>]*aria-pressed="true"/);
-  assert.doesNotMatch(wallpaperDetail(state),/data-wallpaper-action="like"[^>]*disabled/);
+  assert.doesNotMatch(wallpaperDetail(state),/data-wallpaper-action="like"/);
   const guest=engaged(selected,{canLike:false});
-  assert.match(wallpaperDetail(guest),/data-wallpaper-action="like"[^>]*title="[^"]*登录[^"]*"[^>]*disabled/);
+  assert.doesNotMatch(wallpaperDetail(guest),/data-wallpaper-action="like"/);
   for (const busy of [
     engaged(selected,{busy:true}),reduce(state,{type:"request",scope:"wallpaper"}),
     reduce(state,{type:"unavailable",scope:"wallpaper"}),
     {...state,wallpaper:{...state.wallpaper,status:"busy"}},
-  ]) assert.match(wallpaperDetail(busy),/data-wallpaper-action="like"[^>]*disabled/);
+  ]) assert.doesNotMatch(wallpaperDetail(busy),/data-wallpaper-action="like"/);
 });
 
 test("a like request locks only engagement until native settlement, not wallpaper controls", () => {
@@ -302,7 +301,7 @@ test("a like request locks only engagement until native settlement, not wallpape
   state=reduce(state,{type:"wallpaper-like-request",id:"official-1"});
   assert.equal(state.wallpaperEngagement.busy,true);
   assert.equal(state.wallpaperStatus,"idle");
-  assert.match(wallpaperDetail(state),/data-wallpaper-action="like"[^>]*disabled/);
+  assert.doesNotMatch(wallpaperDetail(state),/data-wallpaper-action="like"/);
   assert.doesNotMatch(wallpaperDetail(state),/data-wallpaper-panel="targets"[^>]*disabled/);
   state=engaged(state,{revision:1,liked:true,likes:1});
   assert.equal(state.wallpaperEngagement.busy,false);
@@ -462,7 +461,7 @@ test("legacy liked IDs remain protocol-compatible but are not authoritative enga
 test("original detail controls keep liking and target selection separate from the preview control", () => {
   const state=engaged(reduce(ready(),{type:"wallpaper-select",source:"official",id:"official-1"}),{liked:true});
   const html=wallpaperDetail(state);
-  assert.match(html,/data-wallpaper-action="like"[^>]*aria-pressed="true"/);
+  assert.doesNotMatch(html,/data-wallpaper-action="like"/);
   assert.match(html,/data-wallpaper-panel="targets"[^>]*>[\s\S]*?下载并应用/);
   assert.doesNotMatch(html,/data-wallpaper-action="applyAll"/);
   assert.match(html,/data-wallpaper-action="apply"[^>]*data-wallpaper-display="18446744073709551615"/);
@@ -472,7 +471,7 @@ test("original detail controls keep liking and target selection separate from th
   assert.match(html,/data-icon="faDownload"/);
   assert.match(html,/data-icon="faTrashCan"/);
   assert.match(html,/data-icon="Settings2"/);
-  assert.match(html,/data-icon="faHeart"/);
+  assert.match(html,/data-wallpaper-count="likes"[\s\S]*data-icon="faHeart"/);
   assert.match(html,/data-icon="faCropSimple"/);
   assert.match(html,/data-icon="faHardDrive"/);
   assert.doesNotMatch(html,/data-icon="faClock"/);
@@ -481,10 +480,10 @@ test("original detail controls keep liking and target selection separate from th
   assert.doesNotMatch(wallpaperDetail(localState),/data-wallpaper-action="like"/);
   const downloaded=engaged(reduce(ready({catalog:[item({libraryId:"library-1"})]}),
     {type:"wallpaper-select",source:"local",id:"library-1"}),{liked:true});
-  assert.match(wallpaperDetail(downloaded),/data-wallpaper-action="like"[^>]*data-wallpaper-id="official-1"[^>]*aria-pressed="true"/);
+  assert.doesNotMatch(wallpaperDetail(downloaded),/data-wallpaper-action="like"/);
   const archivedOfficial=reduce(ready({catalog:[],library:[local({official:true,width:3840,height:2160})]}),
     {type:"wallpaper-select",source:"local",id:"library-1"});
-  assert.match(wallpaperDetail(archivedOfficial),/data-wallpaper-action="like"[^>]*data-wallpaper-id="library-1"/);
+  assert.doesNotMatch(wallpaperDetail(archivedOfficial),/data-wallpaper-action="like"/);
   assert.match(wallpaperDetail(archivedOfficial),/>3840x2160<\/strong>/);
   const imported=reduce(ready({catalog:[item({libraryId:"library-1"})],library:[local({official:false})]}),
     {type:"wallpaper-select",source:"local",id:"library-1"});
@@ -1056,7 +1055,7 @@ test("detail escapes untrusted titles and errors instead of injecting markup", (
 test("native wallpaper failures present clear recovery actions in Simplified Chinese", () => {
   const messages={
     WALLPAPER_PLAYER_EXITED:"壁纸播放器意外退出，请点击“应用”重试",
-    WALLPAPER_RUNTIME_FAILED:"壁纸服务异常，请重新启动 cleardesktop",
+    WALLPAPER_RUNTIME_FAILED:"壁纸服务异常，请重新启动 CLDK",
     WALLPAPER_BUSY:"正在处理壁纸，请稍候",
     WALLPAPER_SAVE_FAILED:"壁纸设置保存失败，请重试",
     WALLPAPER_FAVORITES_LOAD:"本地喜欢记录读取失败，请重试",

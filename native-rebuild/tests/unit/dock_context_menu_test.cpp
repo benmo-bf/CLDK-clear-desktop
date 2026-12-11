@@ -291,7 +291,7 @@ void RunningAreaScenario() {
     Check(std::count_if(hidden.begin(), hidden.end(), [](const auto& item) { return item.kind == dock::Kind::Pinned; }) == 2 &&
           std::count_if(hidden.begin(), hidden.end(), [](const auto& item) { return item.kind == dock::Kind::Lume; }) == 1 &&
           hidden.front().kind == dock::Kind::Launchpad && hidden.back().kind == dock::Kind::SystemTray,
-          "fixed applications, fixed Lume, launchpad and control center stay visible");
+          "fixed applications, fixed CLDK, launchpad and control center stay visible");
     Check(disabled.value("visibleItems", std::size_t{0}) == hidden.size() &&
           initial.value("visibleItems", std::size_t{0}) > hidden.size(),
           "real Dock item projection removes the manager running entry immediately");
@@ -582,12 +582,12 @@ void Scenario() {
         prefs.lumeVisible = false;
         prefs.pinned = {"C:\\LumeContextFixture\\application.exe"};
         prefs.lumePosition = 1;
-        Check(lume::dock::Encode(prefs, files.values["self.json"]), "encode hidden Lume fixture");
+        Check(lume::dock::Encode(prefs, files.values["self.json"]), "encode hidden CLDK fixture");
         bool managerOpen = false;
         unsigned activations = 0;
         DockSession session(GetModuleHandleW(nullptr), {"self.json", true}, {}, [&] { ++activations; }, {},
                             [&] { return managerOpen; }, &files);
-        Check(session.Restore(), "restore Dock with hidden Lume pin");
+        Check(session.Restore(), "restore Dock with hidden CLDK pin");
         wchar_t module[32768]{};
         GetModuleFileNameW(nullptr, module, 32768);
         const auto path = lume::platform::windows::OrganizerUtf8(module);
@@ -607,22 +607,22 @@ void Scenario() {
         session.Refresh();
         checkWidth();
         const auto items = currentItems();
-        // The control center remains the final item. Locate the running Lume
+        // The control center remains the final item. Locate the running CLDK
         // entry by identity so this tests its real activation and pin actions.
         const auto self = std::find_if(items.begin(), items.end(), [&](const auto& item) {
             return item.kind == lume::dock::Kind::Running &&
                 lume::platform::windows::dock_sources::PathKey(item.path) ==
                 lume::platform::windows::dock_sources::PathKey(path);
         });
-        Check(self != items.end(), "open manager supplies a running Lume entry with its pin hidden");
+        Check(self != items.end(), "open manager supplies a running CLDK entry with its pin hidden");
         const auto slot = DockWindow::Slot(items, static_cast<std::size_t>(std::distance(items.begin(), self)));
         const auto point = At(session, slot.x + slot.width / 2, 50);
         SendMessageW(session.Handle(), WM_LBUTTONDOWN, MK_LBUTTON, point);
         SendMessageW(session.Handle(), WM_LBUTTONUP, 0, point);
-        Check(activations == 1, "running Lume activates the existing manager callback");
+        Check(activations == 1, "running CLDK activates the existing manager callback");
         RightClick(session, slot.x + slot.width / 2, 50, Action::PinLume);
         Check(session.Snapshot().lumeVisible && session.Snapshot().lumePosition == 1 &&
-              session.Snapshot().pinned == prefs.pinned, "pinning running Lume restores its saved slot without a duplicate executable");
+              session.Snapshot().pinned == prefs.pinned, "pinning running CLDK restores its saved slot without a duplicate executable");
         checkWidth();
         const auto withPin = currentItems();
         const auto pinnedLume = std::find_if(withPin.begin(), withPin.end(), [](const auto& item) { return item.kind == lume::dock::Kind::Lume; });
@@ -637,12 +637,12 @@ void Scenario() {
         SendMessageW(session.Handle(), WM_MOUSELEAVE, 0, 0);
         const auto stored = nlohmann::json::parse(files.values.at("self.json"));
         Check(stored.at("lumeVisible") == true && stored.at("lumePosition") == 0 && stored.at("pinned") == prefs.pinned,
-              "dropping running Lume in the app section persists the chosen slot without pinning its exe twice");
+              "dropping running CLDK in the app section persists the chosen slot without pinning its exe twice");
         checkWidth();
         managerOpen = false;
         session.Refresh();
         checkWidth();
-        Check(activations == 1 && session.Running(), "closing manager retains the resident Dock and fixed Lume pin");
+        Check(activations == 1 && session.Running(), "closing manager retains the resident Dock and fixed CLDK pin");
         session.Shutdown();
     }
     RunningAreaScenario();
@@ -692,7 +692,7 @@ void PopupProbe(bool preview) {
     if (preview) {
         WNDCLASSW type{}; type.hInstance = GetModuleHandleW(nullptr); type.lpfnWndProc = PreviewBackground;
         type.lpszClassName = L"LumeCollectionPreviewBackdrop"; RegisterClassW(&type);
-        background = CreateWindowExW(WS_EX_TOOLWINDOW, type.lpszClassName, L"Lume collection preview", WS_POPUP | WS_VISIBLE,
+        background = CreateWindowExW(WS_EX_TOOLWINDOW, type.lpszClassName, L"CLDK collection preview", WS_POPUP | WS_VISIBLE,
             middle - 400, anchor.top - 620, 800, 640, nullptr, nullptr, type.hInstance, nullptr);
         Check(background != nullptr, "create own preview backdrop");
     }

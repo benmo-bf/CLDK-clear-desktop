@@ -5,7 +5,7 @@
 
 namespace lume::platform::windows {
 // Result of showing the Explorer menu for organizer icons.
-// Unavailable: the shell menu could not be built; the caller keeps Lume's menu.
+// Unavailable: the shell menu could not be built; the caller keeps CLDK's menu.
 // Closed: the Windows menu was shown. invoked is true when a shell verb ran.
 // RemoveFromOrganizer: the user chose the extra "移出收纳" command.
 enum class FileContextAction { Unavailable, Closed, RemoveFromOrganizer };

@@ -75,7 +75,7 @@ $processes=@(Get-Process -Name LumeShell,mpv,explorer -ErrorAction SilentlyConti
 })
 $folders=@($InstallDirectory)+@($processes | Where-Object name -eq "LumeShell" | ForEach-Object directory)
 foreach($key in @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*","HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*","HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*")) {
-    $folders+=@(Get-ItemProperty $key -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match "^Lume(?:\s|$)" } | ForEach-Object InstallLocation)
+    $folders+=@(Get-ItemProperty $key -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match "^CLDK(?:\s|$)" } | ForEach-Object InstallLocation)
 }
 $folders=@($folders | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Select-Object -Unique)
 $runtime=@(foreach($folder in $folders) {
@@ -89,7 +89,7 @@ $desktop=@(for($i=0;$i -lt $Samples;$i++) {
     [pscustomobject]@{at=[DateTime]::UtcNow.ToString("o");passiveCandidate=[LumeWallpaperPassiveProbe]::Candidate();windows=@([LumeWallpaperPassiveProbe]::Snapshot())}
     if($i+1 -lt $Samples){Start-Sleep -Milliseconds 600}
 })
-$codes=@();$readStatus="missing";$diagnostic=Join-Path $env:LOCALAPPDATA "Lume\diagnostics.json"
+$codes=@();$readStatus="missing";$diagnostic=Join-Path $env:LOCALAPPDATA "CLDK\diagnostics.json"
 if(Test-Path -LiteralPath $diagnostic -PathType Leaf) {
     try {
         if((Get-Item -LiteralPath $diagnostic).Length -gt 4MB){$readStatus="too-large"}
@@ -111,7 +111,7 @@ $report=[ordered]@{
     privacy="No titles, command lines, credentials or raw logs. Installation paths may contain a username; review before sharing."
 }
 if(-not(Test-Path -LiteralPath $OutputDirectory -PathType Container)){throw "OutputDirectory must already exist."}
-$file=Join-Path $OutputDirectory ("Lume-Wallpaper-Diagnostic-"+(Get-Date -Format "yyyyMMdd-HHmmss")+"-"+[Guid]::NewGuid().ToString("N").Substring(0,6)+".json")
+$file=Join-Path $OutputDirectory ("CLDK-Wallpaper-Diagnostic-"+(Get-Date -Format "yyyyMMdd-HHmmss")+"-"+[Guid]::NewGuid().ToString("N").Substring(0,6)+".json")
 $report | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $file -Encoding UTF8
 Write-Host ("REPORT="+$file)
 Write-Host "Read-only collection completed. No system settings changed. Review JSON before sharing."

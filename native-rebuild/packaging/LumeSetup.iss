@@ -5,7 +5,7 @@
 #error OutputDir must be supplied by package-original-pages.ps1
 #endif
 #ifndef OutputBaseFilename
-#define OutputBaseFilename "cleardesktop-setup-1.1.6"
+#define OutputBaseFilename "CLDK-setup-1.1.6"
 #endif
 #ifndef IconFile
 #error IconFile must be supplied by package-original-pages.ps1
@@ -37,9 +37,9 @@ SignedUninstallerDir={#SignedUninstallerDirectory}
 SignToolRetryCount=1
 #endif
 AppId={{8B29B016-65A4-4F35-8F0A-F6D7B9C10101}
-AppName=cleardesktop
+AppName=CLDK
 AppVersion=1.1.6
-AppPublisher=cleardesktop
+AppPublisher=CLDK
 AppPublisherURL=https://lumedesktop.com/
 AppSupportURL=https://lumedesktop.com/
 AppUpdatesURL=https://lumedesktop.com/
@@ -47,7 +47,7 @@ DefaultDirName=D:\lume
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
 UninstallLogMode=overwrite
-DefaultGroupName=cleardesktop
+DefaultGroupName=CLDK
 DisableProgramGroupPage=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseFilename}
@@ -75,16 +75,16 @@ RestartApplications=no
 LanguageDetectionMethod=uilanguage
 ShowLanguageDialog=yes
 VersionInfoVersion=1.1.6
-VersionInfoCompany=cleardesktop
-VersionInfoDescription=cleardesktop Setup
-VersionInfoProductName=cleardesktop
+VersionInfoCompany=CLDK
+VersionInfoDescription=CLDK Setup
+VersionInfoProductName=CLDK
 VersionInfoProductVersion=1.1.6
 
 [Languages]
 Name: "chinesesimp"; MessagesFile: "{#SourcePath}\installer-languages\ChineseSimplified.isl"
 
 [Dirs]
-; Downloaded wallpapers live beside the program. Lume runs as the signed-in user,
+; Downloaded wallpapers live beside the program. CLDK runs as the signed-in user,
 ; so that user must be able to write here; uninstalling keeps the library.
 Name: "{app}\Wallpapers"; Permissions: users-modify; Flags: uninsneveruninstall
 ; Account, to-dos, music library and settings live here by default. Same rule:
@@ -152,7 +152,7 @@ Source: "{#SourceDir}\ui-integrity.stamp"; DestDir: "{app}"; Flags: ignoreversio
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加快捷方式："
 
 [Registry]
-Root: HKLM; Subkey: "Software\Classes\lume"; ValueType: string; ValueName: ""; ValueData: "URL:cleardesktop"
+Root: HKLM; Subkey: "Software\Classes\lume"; ValueType: string; ValueName: ""; ValueData: "URL:CLDK"
 Root: HKLM; Subkey: "Software\Classes\lume"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKLM; Subkey: "Software\Classes\lume\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\LumeShell.exe,0"
 Root: HKLM; Subkey: "Software\Classes\lume\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\LumeShell.exe"" --login-callback ""%1"""
@@ -162,11 +162,11 @@ Root: HKLM; Subkey: "Software\Classes\lume\shell\open\command"; ValueType: strin
 Type: files; Name: "{app}\LumeMinimizeHook*.dll.*.old"
 
 [Icons]
-Name: "{group}\cleardesktop"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"
-Name: "{autodesktop}\cleardesktop"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"; Tasks: desktopicon
+Name: "{group}\CLDK"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"
+Name: "{autodesktop}\CLDK"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\LumeShell.exe"; Description: "运行 cleardesktop"; Flags: postinstall nowait skipifsilent; Check: IsVerifiedLumeStart
+Filename: "{app}\LumeShell.exe"; Description: "运行 CLDK"; Flags: postinstall nowait skipifsilent; Check: IsVerifiedLumeStart
 Filename: "{app}\LumeShell.exe"; Flags: nowait skipifnotsilent runasoriginaluser; Check: IsVerifiedLumeUpdate
 
 [Code]
@@ -201,7 +201,7 @@ begin
   #ifdef SignedNotificationIdentity
   PackageFile := ExpandConstant('{app}\notification-identity\Lume.NotificationIdentity.msix');
   if CompareText(GetSHA256OfFile(PackageFile), '{#NotificationIdentityPackageSha256}') <> 0 then
-    RaiseException('通知身份安装文件校验失败，Lume 尚未启动。请重新下载安装包。');
+    RaiseException('通知身份安装文件校验失败，CLDK 尚未启动。请重新下载安装包。');
   Log('Registering the verified signed notification identity as the original user before Shell launch.');
   if not ExecAsOriginalUser(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
     '-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' +
@@ -320,12 +320,12 @@ begin
       if CompareText(RunCommand, '"' + ExpandConstant('{app}\LumeShell.exe') + '" --tray-only') = 0 then
         RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Lume');
     end;
-    { Logon task from startup_task.cpp. Also remove the name used before cleardesktop. }
+    { Logon task from startup_task.cpp. Also remove the name used before CLDK. }
     Exec(ExpandConstant('{sys}\schtasks.exe'),
-      '/Delete /TN "cleardesktop Startup (' + GetUserNameString + ')" /F', '', SW_HIDE,
+      '/Delete /TN "CLDK Startup (' + GetUserNameString + ')" /F', '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);
     Exec(ExpandConstant('{sys}\schtasks.exe'),
-      '/Delete /TN "Lume Startup (' + GetUserNameString + ')" /F', '', SW_HIDE,
+      '/Delete /TN "CLDK Startup (' + GetUserNameString + ')" /F', '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);
   end;
 end;

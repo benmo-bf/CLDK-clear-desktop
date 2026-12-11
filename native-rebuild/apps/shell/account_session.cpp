@@ -405,10 +405,9 @@ struct AccountSession::Impl {
         if (closed || !OnUiThread()) return false;
         if (restored) return true;
         restored = true;
-        if (disabled) return true;
-        if (busy || transaction.active || profile) return true;
-        status = "restoring"; error = Error::None;
-        Task task; task.operation = Operation::Restore; Enqueue(std::move(task)); return true;
+        status = "signed-out"; busy = false; profile.reset(); error = Error::None;
+        Publish();
+        return true;
     }
     void Logout(Error completion = Error::LocalLogout) {
         CancelWork(); profile.reset(); status = "signed-out"; busy = false;
@@ -432,21 +431,7 @@ struct AccountSession::Impl {
                 if (status == "authorizing") Logout(Error::Cancelled);
                 break;
             case ui::AccountAction::Login:
-                if (busy || profile) break;
-                restoreRetryAt=0;restoreFailures=0;
-                if (disabled || !options.openBrowser) throw Failure(Error::Browser);
-                {
-                    bool registered = options.verification;
-                    try { if (options.ensureLoginProtocol) registered = options.ensureLoginProtocol(); }
-                    catch (...) { registered = false; }
-                    if (!registered) throw Failure(Error::ProtocolRegistration);
-                    auto url = transaction.Begin(options.clock());
-                    status = "authorizing"; busy = true; error = Error::None; profile.reset();
-                    if (!ValidAuthorizationUrl(url) || !options.openBrowser(Wide(url))) {
-                        transaction.Cancel(); status = "signed-out"; busy = false; throw Failure(Error::Browser);
-                    }
-                    Publish();
-                }
+                status = "signed-out"; busy = false; profile.reset(); Publish();
                 break;
             case ui::AccountAction::Refresh:
             case ui::AccountAction::UpdateName:
@@ -480,21 +465,8 @@ struct AccountSession::Impl {
         catch (...) { error = Error::Service; Publish(); }
         return State();
     }
-    bool HandleCallback(std::wstring_view uri) {
-        if (closed || !OnUiThread() || disabled) return false;
-        try {
-            Task task; task.operation = Operation::Login;
-            if (uri.size() > 8192) throw Failure(Error::CallbackInvalid);
-            task.grant = transaction.Complete(Utf8(uri), options.clock());
-            error = Error::None; Enqueue(std::move(task)); return true;
-        } catch (const Failure& failure) {
-            error = failure.code;
-            if (status == "authorizing" && !transaction.active && !busy) status = "signed-out";
-            if (failure.code == Error::CallbackExpired || failure.code == Error::AuthorizationDenied) {
-                status = "signed-out"; busy = false;
-            }
-            Publish(); return false;
-        } catch (...) { error = Error::CallbackInvalid; Publish(); return false; }
+    bool HandleCallback(std::wstring_view) {
+        return false;
     }
     void Shutdown() {
         if (closed) return;

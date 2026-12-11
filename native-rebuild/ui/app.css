@@ -1037,7 +1037,7 @@ select {
 }
 .wallpaper-preview-video { z-index: 1; opacity: 0; }
 .wallpaper-preview-video[data-ready="true"] { opacity: 1; }
-/* Original Lume capsule material, shared by quota and update prompts. */
+/* Original CLDK capsule material, shared by quota and update prompts. */
 .lume-modal {
   box-sizing: border-box;
   position: fixed;

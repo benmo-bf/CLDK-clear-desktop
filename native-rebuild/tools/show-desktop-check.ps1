@@ -5,7 +5,7 @@
     # Seconds to wait after showing the desktop before checking.
     [double]$Settle = 1.5
 )
-# Checks that Lume's Dock and desktop widgets stay visible on top of the
+# Checks that CLDK's Dock and desktop widgets stay visible on top of the
 # desktop after Windows "show desktop" (Win+D, or a click on the taskbar's
 # bottom-right corner). It really sends the input: open windows are minimized
 # and then restored the same way. Writes show-desktop-report.txt and
@@ -49,15 +49,15 @@ function Say([string]$t) { $report.Add($t); Write-Host $t }
 $desktop = [Environment]::GetFolderPath('Desktop')
 
 $shell = Get-Process LumeShell -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $shell) { Write-Host '请先启动 Lume，并打开 Dock 和至少一个桌面组件后再运行。'; exit 1 }
+if (-not $shell) { Write-Host '请先启动 CLDK，并打开 Dock 和至少一个桌面组件后再运行。'; exit 1 }
 Say ("时间: " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
-Say ("Lume: " + $shell.Path + "  版本 " + $shell.MainModule.FileVersionInfo.ProductVersion)
+Say ("CLDK: " + $shell.Path + "  版本 " + $shell.MainModule.FileVersionInfo.ProductVersion)
 $os = Get-CimInstance Win32_OperatingSystem
 Say ("系统: $($os.Caption) build $($os.BuildNumber)")
 $corner = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name TaskbarSd -ErrorAction SilentlyContinue).TaskbarSd
 Say ("任务栏角落显示桌面开关(TaskbarSd): " + $(if ($null -eq $corner) { '默认(开)' } elseif ($corner -eq 1) { '开' } else { '关' }))
 
-# Lume desktop windows: the Dock icon layer and every desktop widget.
+# CLDK desktop windows: the Dock icon layer and every desktop widget.
 function LumeWindows {
     $list = @()
     foreach ($h in [SD]::Top()) {
@@ -72,7 +72,7 @@ function LumeWindows {
     }
     $list
 }
-# A window is really visible when points inside it hit Lume, not the desktop or another app.
+# A window is really visible when points inside it hit CLDK, not the desktop or another app.
 function Covered($w) {
     $r = $w.Rect
     $points = if ($w.Name -eq 'Dock') {
@@ -108,7 +108,7 @@ function ShowDesktop([string]$how) {
 }
 
 $before = LumeWindows
-if (-not $before) { Say '没有找到可见的 Dock 或桌面组件：请先在 Lume 中开启 Dock 和至少一个组件。'; exit 1 }
+if (-not $before) { Say '没有找到可见的 Dock 或桌面组件：请先在 CLDK 中开启 Dock 和至少一个组件。'; exit 1 }
 Say ("检查的窗口: " + (($before | ForEach-Object { $_.Name }) -join ', '))
 Write-Host ''
 Write-Host '接下来会模拟“显示桌面”，所有窗口会最小化，检查后自动恢复。5 秒后开始，期间请不要动鼠标键盘。'

@@ -30,9 +30,9 @@ $platformMetadata = Join-Path $SourceRoot 'packages\Microsoft.Windows.SDK.CPP.10
 if ($LASTEXITCODE -ne 0) { throw 'System C++/WinRT metadata projection failed.' }
 if (-not (Test-Path -LiteralPath $MSBuildPath)) { throw "Missing MSBuild: $MSBuildPath" }
 if ((Get-Content -LiteralPath (Join-Path $SourceRoot 'Common\constants.hpp') -Raw) -notmatch 'TAP_API_VERSION = 5') {
-    throw 'Apply the complete Lume diagnostics API 5 patch before building.'
+    throw 'Apply the complete CLDK diagnostics API 5 patch before building.'
 }
-if (-not (Test-Path -LiteralPath (Join-Path $SourceRoot 'Common\lumestatus.hpp'))) { throw 'Missing Lume status protocol source.' }
+if (-not (Test-Path -LiteralPath (Join-Path $SourceRoot 'Common\lumestatus.hpp'))) { throw 'Missing CLDK status protocol source.' }
 $targets = if ($Architecture -eq 'all') { @('x64', 'arm64') } else { @($Architecture) }
 foreach ($arch in $targets) {
     $platform = if ($arch -eq 'arm64') { 'ARM64' } else { 'x64' }
@@ -56,7 +56,7 @@ foreach ($arch in $targets) {
     } else { & $MSBuildPath @arguments }
     if ($LASTEXITCODE -ne 0) { throw "Taskbar core $arch build failed with exit code $LASTEXITCODE" }
     $core = Join-Path $SourceRoot "TranslucentTB\$platform\Release\TranslucentTB.exe"
-    if ([Diagnostics.FileVersionInfo]::GetVersionInfo($core).ProductName -ne 'Lume Taskbar Core') { throw "Incorrect product branding in $core" }
+    if ([Diagnostics.FileVersionInfo]::GetVersionInfo($core).ProductName -ne 'CLDK Taskbar Core') { throw "Incorrect product branding in $core" }
     if ($StageRoot) {
         $destination = Join-Path $StageRoot $arch
         New-Item -ItemType Directory -Path $destination -Force | Out-Null

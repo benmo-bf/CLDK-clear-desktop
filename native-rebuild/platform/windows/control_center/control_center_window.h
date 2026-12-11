@@ -6,13 +6,13 @@
 
 namespace lume::platform::windows {
 namespace control_center { class PanelWorker; }
-// Lume's own control center, opened from the Dock's right end so Wi-Fi,
+// CLDK's own control center, opened from the Dock's right end so Wi-Fi,
 // Bluetooth, hotspot, airplane mode, volume, output, brightness and the
 // notification icons stay reachable while the taskbar is hidden. Native
 // Direct2D/DirectWrite UI; system calls run on a worker thread.
 class ControlCenterWindow final {
   public:
-    // The panel follows the Dock's material: Lume liquid or frosted glass,
+    // The panel follows the Dock's material: CLDK liquid or frosted glass,
     // or an opaque dark panel for "none".
     enum class Material { Liquid, Frosted, None };
     ControlCenterWindow();

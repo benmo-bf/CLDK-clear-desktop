@@ -69,7 +69,7 @@ $packageRoot = Join-Path $repoRoot ('build-artifacts\native-rebuild\package-orig
 $stage = Join-Path $packageRoot 'stage'
 $outputRoot = Join-Path $packageRoot 'output'
 $extractRoot = Join-Path $packageRoot 'extracted'
-$outputName = 'cleardesktop-setup-1.1.6.exe'
+$outputName = 'CLDK-setup-1.1.6.exe'
 $output = Join-Path $OutputDirectory $outputName
 # LUME_ISCC / LUME_INNOUNP select other installs of Inno Setup 6 and innounp.
 $iscc = if ($env:LUME_ISCC) { $env:LUME_ISCC } else { Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe' }
@@ -130,7 +130,7 @@ Complete-PackagePhase 'configure-and-prerequisites'
 if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath $buildLog -Tail 60; throw 'Release build failed before packaging' }
 Complete-PackagePhase 'release-build'
 if ($codeSigningEnabled) {
-    # Sign only Lume-owned products, after all linking and before staging or
+    # Sign only CLDK-owned products, after all linking and before staging or
     # payload hashes. Dependency/probe bytes remain untouched.
     $productSigningLog = Join-Path $packageRoot 'signing-products.log'
     try {
@@ -462,7 +462,7 @@ foreach ($runtimeFile in $runtimeExpectedHashes.Keys) {
     New-Item -ItemType Directory -Force -Path (Split-Path $runtimeDestination -Parent) | Out-Null
     Copy-Item -LiteralPath $runtimeSource -Destination $runtimeDestination
 }
-# Lume's own mpv plugin (built here) reads protected wallpapers over a named pipe.
+# CLDK's own mpv plugin (built here) reads protected wallpapers over a named pipe.
 Copy-Item -LiteralPath (Join-Path $releaseRoot 'lume-mpv-stream.dll') -Destination (Join-Path $stage 'wallpaper-runtime\lume-mpv-stream.dll')
 $auditFiles = @('player-provenance.json', 'provenance-audit.json', 'REVIEW-HANDOFF.txt')
 if (@($auditFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $runtimeRoot $_) -PathType Leaf) }).Count -eq 0) {
@@ -476,7 +476,7 @@ if (@($auditFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $runt
 }
 $runtimeHash = (Get-FileHash -LiteralPath (Join-Path $stage 'wallpaper-runtime\mpv.exe') -Algorithm SHA256).Hash
 $runtimeNotice = @"
-Lume 壁纸本机验收运行时
+CLDK 壁纸本机验收运行时
 
 本目录只用于本机功能验收，不代表正式商业发行载荷。
 播放器来自原版只读目录的验证副本，完整 mpv/FFmpeg/libplacebo 构建来源和依赖许可仍在审计。
@@ -534,7 +534,7 @@ foreach ($relative in Get-Content -LiteralPath (Join-Path $releaseRoot 'ui/paylo
 }
 $uiIntegrityChecksFile=Join-Path $packageRoot 'ui-integrity-checks.iss'
 $uiInstallChecks | Set-Content -LiteralPath $uiIntegrityChecksFile -Encoding utf8
-'Lume UI integrity boundary' | Set-Content -LiteralPath (Join-Path $stage 'ui-integrity.stamp') -Encoding ascii
+'CLDK UI integrity boundary' | Set-Content -LiteralPath (Join-Path $stage 'ui-integrity.stamp') -Encoding ascii
 Copy-Item -LiteralPath (Join-Path $repoRoot 'native-rebuild\platform\windows\widget_ui\LICENSE') -Destination (Join-Path $stage 'WidgetUI-LICENSE.txt')
 Copy-Item -LiteralPath (Join-Path $repoRoot 'native-rebuild\platform\windows\widget_ui\SOURCES.md') -Destination (Join-Path $stage 'WidgetUI-SOURCES.md')
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'licenses') | Out-Null
@@ -555,7 +555,7 @@ if ($codeSigningEnabled) {
 }
 if ($notificationIdentityPackageHash) {
     Add-Content -LiteralPath (Join-Path $stage 'AcceptanceNotes.txt') -Value ("notification-identity-package-sha256=" + $notificationIdentityPackageHash) -Encoding utf8
-    Add-Content -LiteralPath (Join-Path $stage 'AcceptanceNotes.txt') -Value '安装器将在启动 Lume 前，以原登录用户验证并注册受信签名的通知身份包；Windows 通知访问权限仍需用户主动选择。签名包存在不代表已完成实际安装、升级和各用户授权验收。' -Encoding utf8
+    Add-Content -LiteralPath (Join-Path $stage 'AcceptanceNotes.txt') -Value '安装器将在启动 CLDK 前，以原登录用户验证并注册受信签名的通知身份包；Windows 通知访问权限仍需用户主动选择。签名包存在不代表已完成实际安装、升级和各用户授权验收。' -Encoding utf8
 } else {
     Add-Content -LiteralPath (Join-Path $stage 'AcceptanceNotes.txt') -Value '本包只有通知身份元数据，未携带受信签名 MSIX，不会自动注册身份。面向普通用户的即时通知部署尚未就绪；本机开发身份实测不能作为所有用户秒接收的证据。现有桌面接收路径继续作为后备。' -Encoding utf8
 }
@@ -573,7 +573,7 @@ if ($WallpaperValidationOnly) {
 "@ -Encoding utf8
 }
 $iss = Join-Path $repoRoot 'native-rebuild\packaging\LumeSetup.iss'
-$icon = Join-Path $repoRoot 'native-rebuild\packaging\cleardesktop.ico'
+$icon = Join-Path $repoRoot 'native-rebuild\packaging\CLDK.ico'
 $shutdownHelper = Join-Path $releaseRoot 'LumeSetupShutdown.exe'
 Complete-PackagePhase 'stage-and-source-hashes'
 $notificationIdentityHashArgument = if ($notificationIdentityPackageHash) { $notificationIdentityPackageHash } else { '' }

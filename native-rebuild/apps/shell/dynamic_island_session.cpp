@@ -966,7 +966,7 @@ struct DynamicIslandSession::Impl {
             RefreshScreens();
             if(focusChanged)Paint();
             if(!analysisVisible.load(std::memory_order_relaxed))return;
-            // Lume Music has priority; otherwise follow the current Windows media
+            // CLDK Music has priority; otherwise follow the current Windows media
             // session every second so position, track and state stay current.
             if((model.Playback().available&&!external)||!options.externalMedia)return;
             if(auto media=options.externalMedia()) { external=true;Expect(*media);model.Update(std::move(*media)); Paint(); }
@@ -1212,7 +1212,7 @@ void DynamicIslandSession::PollNotifications(){impl_->PollNotifications();}
 std::wstring DynamicIslandSession::State()const{return impl_->State();}
 void DynamicIslandSession::Update(dynamic_island::Media media){
     if(impl_->stopped)return;
-    // Keep a Windows media session on screen while Lume has nothing to play.
+    // Keep a Windows media session on screen while CLDK has nothing to play.
     if(!media.available&&impl_->external)return;
     if(media.available)impl_->external=false;
     impl_->Expect(media);
@@ -1258,7 +1258,7 @@ bool DynamicIslandSession::ShowUpdateNotice(const std::string& version) {
     const auto displayVersion = lume::text::Wide(version);
     if (displayVersion.empty()) return false;
     IslandNotification notice{"update-" + version,
-        impl_->english ? L"LumeDesktop update available" : L"LumeDesktop 有新版本",
+        impl_->english ? L"CLDK update available" : L"CLDK 有新版本",
         impl_->english ? L"Version " + displayVersion + L" · Click for details" : L"版本 " + displayVersion + L" · 点击查看更新",
         impl_->options.openUpdateSettings, "update", "lume-update"};
     // The scheduling ledger counts only a popup actually shown. If the island

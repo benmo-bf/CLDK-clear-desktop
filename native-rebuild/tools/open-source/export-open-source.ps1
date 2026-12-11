@@ -1,4 +1,4 @@
-﻿# Exports the AGPL-3.0 corresponding source of the Lume client to a folder that
+﻿# Exports the AGPL-3.0 corresponding source of the CLDK client to a folder that
 # is uploaded as the public source repository.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File native-rebuild\tools\open-source\export-open-source.ps1

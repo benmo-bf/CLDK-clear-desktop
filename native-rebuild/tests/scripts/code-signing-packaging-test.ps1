@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Path $root | Out-Null
 $now = Get-Date
 foreach ($invalid in @('private-key','future','expired','eku','key-usage')) {
     $candidate = [pscustomobject]@{
-        HasPrivateKey=$true; Subject='CN=Lume Signing Fixture'; NotBefore=$now.AddDays(-1); NotAfter=$now.AddDays(1)
+        HasPrivateKey=$true; Subject='CN=CLDK Signing Fixture'; NotBefore=$now.AddDays(-1); NotAfter=$now.AddDays(1)
         Extensions=@([pscustomobject]@{Oid=[pscustomobject]@{Value='2.5.29.37'};
             EnhancedKeyUsages=@([pscustomobject]@{Value='1.3.6.1.5.5.7.3.3'})})
     }
@@ -39,7 +39,7 @@ Reject { New-LumeCodeSigningContext -CertificateThumbprint ('A'*40) -TimestampUr
 Reject { & (Join-Path $RepositoryRoot 'native-rebuild\tests\scripts\package-original-pages.ps1') -CertificateThumbprint ' ' } 'An explicitly empty signing selector must not silently generate an unsigned package.'
 Reject { & (Join-Path $RepositoryRoot 'native-rebuild\tests\scripts\package-original-pages.ps1') -TimestampUrl 'http://time.certum.pl' } 'A timestamp without a signing selector must fail before any packaging side effects.'
 
-$context = [pscustomobject]@{Thumbprint=('A'*40); Subject=('CN="Lume $ Signing & Partners", O=Exact;Subject]====]' + [char]0x4e2d + [char]0x6587);
+$context = [pscustomobject]@{Thumbprint=('A'*40); Subject=('CN="CLDK $ Signing & Partners", O=Exact;Subject]====]' + [char]0x4e2d + [char]0x6587);
     CertificateStoreLocation='CurrentUser';TimestampUrl='http://time.certum.pl';SignToolPath=''}
 $cachePath = Join-Path $root 'publisher.cmake'
 Write-LumeSigningCMakeCache $context $cachePath
@@ -243,7 +243,7 @@ try {
 } finally { [Environment]::SetEnvironmentVariable('LUME_SIGNING_CONFIGURATION', $previousConfiguration, 'Process') }
 
 # Compile only a minimal fixture with a fake callback. It never invokes
-# SignTool and does not produce a distributable signed Lume installer.
+# SignTool and does not produce a distributable signed CLDK installer.
 $iscc = if ($env:LUME_ISCC) {$env:LUME_ISCC} else {Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'}
 $innoRan = $false
 if (Test-Path -LiteralPath $iscc -PathType Leaf) {
@@ -263,7 +263,7 @@ exit 0
     $fixtureIss = Join-Path $fixture 'fixture.iss'
     $fixtureText = @'
 [Setup]
-AppName=Lume Simulated Signing Fixture
+AppName=CLDK Simulated Signing Fixture
 AppVersion=1.0.9
 DefaultDirName={tmp}\Lume Simulated Signing Fixture
 PrivilegesRequired=lowest

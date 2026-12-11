@@ -1,4 +1,4 @@
-# Lume health sampler - captures the state when the app feels slow.
+# CLDK health sampler - captures the state when the app feels slow.
 #
 # A healthy idle sample can miss a stall that appears after long use,
 # so "slow after long use" has to be caught while it is happening. This records:

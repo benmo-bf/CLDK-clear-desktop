@@ -34,6 +34,6 @@ try {
     $record | ConvertTo-Json -Compress | Write-Output
     exit 0
 } catch {
-    [Console]::Error.WriteLine('Lume signing failed: ' + $_.Exception.Message)
+    [Console]::Error.WriteLine('CLDK signing failed: ' + $_.Exception.Message)
     exit 1
 }

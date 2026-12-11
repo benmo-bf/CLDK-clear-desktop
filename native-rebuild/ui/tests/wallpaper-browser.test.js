@@ -285,21 +285,9 @@ test(`wallpaper browser commands, snapshot updates and preview cleanup${mediaFix
     assert.deepEqual(await page.locator(".wallpaper-detail-bar").evaluate(bar=>
       [...bar.querySelectorAll(":scope > button, :scope > .wallpaper-detail-engagement button, :scope > .wallpaper-detail-actions .wallpaper-apply")]
         .map(button=>button.dataset.action || button.dataset.wallpaperAction || button.dataset.wallpaperPanel)),
-    ["back","download","remove","settings","like","targets"]);
+    ["back","download","remove","settings","targets"]);
     assert.equal(await page.locator(".wallpaper-detail-bar .wallpaper-preview-button").count(),0);
-    await page.getByRole("button",{name:"喜欢",exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('[data-wallpaper-action="like"]').getAttribute("aria-pressed")==="true");
-    assert.equal(await page.locator('[data-wallpaper-action="like"]').evaluate(button=>getComputedStyle(button).color),"rgb(255, 59, 48)");
-    if(process.env.LUME_UI_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.LUME_UI_SCREENSHOT_DIR,"wallpaper-liked.png")});
-    await page.evaluate(()=>window.emitWallpaper({}));
-    assert.equal(await page.locator('[data-wallpaper-action="like"]').getAttribute("aria-pressed"),"true");
-    await page.getByRole("button",{name:"取消喜欢",exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('[data-wallpaper-action="like"]').getAttribute("aria-pressed")==="false");
-    await page.evaluate(()=>{window.failNextLike=true;});
-    await page.getByRole("button",{name:"喜欢",exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector(".wallpaper-detail-notice").textContent.includes("喜欢操作失败"));
-    assert.equal(await page.locator('[data-wallpaper-action="like"]').getAttribute("aria-pressed"),"false");
-    await page.evaluate(()=>window.emitEngagement({status:"ready",error:"",liked:false}));
+    assert.equal(await page.locator('[data-wallpaper-action="like"]').count(),0);
     await page.locator('[data-wallpaper-panel="settings"]').click();
     assert.ok(await page.locator(".wallpaper-info-sidebar").isVisible());
     assert.equal(await page.evaluate(()=>document.activeElement.id),"wallpaper-info-sidebar");
@@ -840,6 +828,7 @@ for (const width of [1536,390]) {
         [{version:1,scope:"wallpaper",action:"stats",id:"official-a"}]);
       const heart=page.locator('[data-wallpaper-action="like"]');
       await page.locator('[data-wallpaper-panel="settings"]').click();
+      assert.equal(await heart.count(),0);
       const totals=()=>page.locator(".wallpaper-info-meta [data-wallpaper-count] strong").allTextContents();
       const screenshot=async name=>{
         if(!process.env.LUME_UI_SCREENSHOT_DIR)return;
@@ -847,14 +836,10 @@ for (const width of [1536,390]) {
         await page.screenshot({path:path.join(process.env.LUME_UI_SCREENSHOT_DIR,`wallpaper-engagement-${width}-${name}.png`)});
       };
       assert.deepEqual(await totals(),["--","--"]);
-      assert.ok(await heart.isDisabled());
       await screenshot("unknown");
       await page.evaluate(()=>window.finishStats());
       assert.deepEqual(await totals(),["0","0"]);
-      assert.ok(await heart.isDisabled(),"guests may read totals but cannot like");
-      assert.match(await heart.getAttribute("title"),/登录/);
-      assert.equal(await heart.getAttribute("aria-pressed"),"false","legacy likedIds are not a fallback");
-      assert.equal(await heart.textContent(),"","the heart is a command without a count");
+      assert.equal(await heart.count(),0);
       assert.equal(await page.locator("[data-wallpaper-count]").count(),2);
       assert.equal(await page.locator(".wallpaper-detail-bar [data-wallpaper-count]").count(),0);
       await screenshot("zero");
@@ -902,17 +887,10 @@ for (const width of [1536,390]) {
       assert.equal(await page.evaluate(()=>window.wallpaperCommands.filter(c=>c.action==="stats").length),1,
         "host snapshots and progress do not refetch or form a cycle");
       await page.evaluate(()=>window.emitAccount("account-1"));
-      assert.ok(await heart.isDisabled(),"account changes disable immediately before native refetch");
       await page.evaluate(()=>window.finishStats({liked:true,likes:10,downloads:20}));
-      assert.ok(await heart.isEnabled());assert.equal(await heart.getAttribute("aria-pressed"),"true");
-      await heart.click();
-      assert.deepEqual(await page.evaluate(()=>window.pendingLike),
-        {version:1,scope:"wallpaper",action:"like",id:"official-a",value:false});
-      assert.ok(await heart.isDisabled());assert.ok(await page.locator(".wallpaper-apply").isEnabled());
-      await heart.evaluate(button=>button.click());
-      assert.equal(await page.evaluate(()=>window.wallpaperCommands.filter(c=>c.action==="like").length),1);
-      await page.evaluate(()=>window.finishLike());
-      assert.ok(await heart.isEnabled());assert.equal(await heart.getAttribute("aria-pressed"),"false");
+      assert.equal(await heart.count(),0);
+      assert.ok(await page.locator(".wallpaper-apply").isEnabled());
+      assert.equal(await page.evaluate(()=>window.wallpaperCommands.filter(c=>c.action==="like").length),0);
       await page.evaluate(()=>{
         window.emitEngagement({busy:true});
         window.emitWallpaper({status:"busy",download:{id:"official-a",status:"complete",received:100,total:100,error:""}});
@@ -924,7 +902,7 @@ for (const width of [1536,390]) {
       assert.equal(await page.locator("#notice").textContent(),"壁纸已下载，下载数量记录失败");
       assert.doesNotMatch(await page.locator("#notice").textContent(),/喜欢操作失败|Like operation failed|WALLPAPER_|\d/);
       assert.deepEqual(await totals(),["0","0"]);
-      assert.ok(await heart.isDisabled());
+      assert.equal(await heart.count(),0);
       assert.ok(await page.locator(".wallpaper-apply").isDisabled(),"a recording notice does not settle wallpaper busy state");
       assert.ok(await page.evaluate(()=>window.controlsBeforeRecordingNotice===document.querySelector(".wallpaper-detail-bar") &&
         window.posterBeforeRecordingNotice===document.querySelector(".wallpaper-detail-poster")));
@@ -936,18 +914,17 @@ for (const width of [1536,390]) {
         window.emitWallpaper({status:"idle",download:{id:"",status:"idle",received:0,total:0,error:""}});
         window.emitEngagement({status:"failed",likes:null,downloads:null,error:"WALLPAPER_STATS_UNAVAILABLE"});
       });
-      assert.deepEqual(await totals(),["--","--"]);assert.ok(await heart.isDisabled());
+      assert.deepEqual(await totals(),["--","--"]);assert.equal(await heart.count(),0);
       assert.equal(await page.locator(".wallpaper-detail-notice").textContent(),"统计暂不可用，请稍后重试");
       await screenshot("failed");
       await page.evaluate(()=>window.finishStats({liked:true}));
       await page.evaluate(()=>window.emitAccount(""));
-      assert.equal(await heart.getAttribute("aria-pressed"),"false");assert.ok(await heart.isDisabled());
+      assert.equal(await heart.count(),0);
       await page.evaluate(()=>window.finishStats());
       await page.evaluate(()=>window.emitAccount("account-2"));
-      assert.ok(await heart.isDisabled());
       await page.evaluate(()=>window.finishStats({liked:true}));
       await page.evaluate(()=>window.emitAccount("account-3"));
-      assert.equal(await heart.getAttribute("aria-pressed"),"false");assert.ok(await heart.isDisabled());
+      assert.equal(await heart.count(),0);
       await page.evaluate(()=>window.finishStats({likes:15,downloads:25}));
       await page.evaluate(()=>window.emitHost({...window.engagementFixture,revision:window.engagementFixture.revision-1,likes:777}));
       assert.deepEqual(await totals(),["15","25"]);
@@ -995,7 +972,7 @@ for (const width of [1536,390]) {
       await page.locator('[data-wallpaper-panel="settings"]').click();
       assert.deepEqual(await totals(),["--","--"]);
       await page.evaluate(()=>window.emitEngagement({id:"official-a",status:"ready",likes:777,downloads:888,liked:true,canLike:true}));
-      assert.deepEqual(await totals(),["--","--"]);assert.equal(await heart.getAttribute("aria-pressed"),"false");
+      assert.deepEqual(await totals(),["--","--"]);assert.equal(await heart.count(),0);
       await page.evaluate(()=>window.finishStats({id:"official-b",likes:2,downloads:3}));
       assert.deepEqual(await totals(),["2","3"]);
       await page.getByRole("button",{name:"返回壁纸列表",exact:true}).click();
