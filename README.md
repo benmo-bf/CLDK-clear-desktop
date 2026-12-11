@@ -19,6 +19,10 @@
 - **快捷方式不显示箭头角标。** 收纳里的快捷方式图标不叠加系统箭头。程序启动时向当前用户的 `Shell Icons\29` 写入一张空白图标（`%LOCALAPPDATA%\Lume\no-shortcut-arrow.ico`），桌面上的箭头也会消失；资源管理器里的快捷方式箭头会一起消失。没有写 HKLM。见 `native-rebuild/apps/shell/main.cpp`。
 - **只为了在这台机器上编译和打包。** `native-rebuild/tools/build-folia-runtime.ps1` 避开 Windows PowerShell 5.1 把 npm 警告当成失败。`native-rebuild/packaging/webview2-runtime.json` 改成 2026-12-11 这份微软已签名的 WebView2 引导包哈希。`native-rebuild/music-runtime/package.json` 与 `package-lock.json` 里酷狗依赖的压缩包改经 `gh-proxy.com` 下载，内容哈希未改。
 
+回收站放在收纳的「桌面」里，右键是 Windows 11 简略菜单。「清空回收站」来自系统，「移出收纳」在最下面。
+
+![收纳中的回收站打开 Windows 11 简略菜单](showcase/organizer-windows-menu.png)
+
 ---
 
 这是 Lume Windows 桌面客户端（壁纸、桌面组件、任务栏、Dock、灵动岛、音乐等）的源码。
