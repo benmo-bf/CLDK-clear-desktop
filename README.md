@@ -1,5 +1,11 @@
 # Lume Desktop
 
+**个人圈子分享版 / Shared inside a personal circle**
+
+给同学和熟人用的修改版，不是官方 Lume。路人请谨慎下载：安装包未签名，和原作者发布的不是同一份。
+
+This build is shared with classmates and people I know. It is not official Lume. If you found this page by chance, download with care: the installer is unsigned and is not the package published by the original author.
+
 本仓库是修改版，不是官方 Lume。原作者是 **Lume 作者**，原仓库是 [HloongDev/Lumedesktop](https://github.com/HloongDev/Lumedesktop)。“Lume”名称、标志和图标不在 AGPL 授权范围内，仍归原作者。
 
 ## 原作者
@@ -10,6 +16,8 @@
 - 修改起点：上游公开源码。[`SOURCE-REVISION.txt`](SOURCE-REVISION.txt) 记为 1.1.6，提交 `a38f30bf86b495d70ab45ba488acd088090ac44e`，导出时间 2026-12-05
 
 ## 下载
+
+个人圈子分享版，路人谨慎下载。 / Personal-circle build. Strangers should download with care.
 
 修改版安装包（未签名，2026-12-11）：[LumeSetup-1.1.6.exe](https://github.com/benmo-bf/lumedesktopplus/raw/installer/LumeSetup-1.1.6.exe)
 
