@@ -9,6 +9,14 @@
 - 许可：GNU AGPL-3.0，全文见 [`LICENSE`](LICENSE)。第三方组件仍按各自许可，见 [`THIRD-PARTY.md`](THIRD-PARTY.md)
 - 修改起点：上游公开源码。[`SOURCE-REVISION.txt`](SOURCE-REVISION.txt) 记为 1.1.6，提交 `a38f30bf86b495d70ab45ba488acd088090ac44e`，导出时间 2026-12-05
 
+## 下载
+
+修改版安装包（未签名，2026-12-11）：[LumeSetup-1.1.6.exe](https://github.com/benmo-bf/lumedesktopplus/raw/installer/LumeSetup-1.1.6.exe)
+
+93,251,392 字节，SHA-256 `347E0FFC626A24057F8F5F761987E1984D8D1388A6A5EAAA094A09124300B235`。安装包在 `installer` 分支，源码仍在 `main`。
+
+原作者的官方签名安装包单独在原仓库：[LumeSetup-1.1.6.exe](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe)（[版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.6)）。92,933,144 字节，SHA-256 `f2e5d85e15f4102e69e3e289204aa49f1039f32f6795127fb251b42135c50558`，2026-12-05 由 HloongDev 发布。
+
 ## 本仓库改了什么
 
 修改时间 2026-12-11，仓库 [benmo-bf/lumedesktopplus](https://github.com/benmo-bf/lumedesktopplus)。其余功能仍是原作者的代码。
@@ -29,7 +37,7 @@
 本次导出的版本和源码提交写在 [`SOURCE-REVISION.txt`](SOURCE-REVISION.txt)。
 源码同步与官网安装包发布分别进行；同版本号也可能包含后续修复，请用源码提交号区分快照。
 
-**当前公开版本：1.1.6** · [下载 Windows x64 安装包](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe) · [版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.6) · [构建说明](BUILDING.md)
+**原作者公开版本：1.1.6** · [原作者的 Windows x64 安装包](https://github.com/HloongDev/Lumedesktop/releases/download/v1.1.6/LumeSetup-1.1.6.exe) · [版本说明](https://github.com/HloongDev/Lumedesktop/releases/tag/v1.1.6) · [构建说明](BUILDING.md)
 
 ## 功能
 
