@@ -5,7 +5,7 @@
 #error OutputDir must be supplied by package-original-pages.ps1
 #endif
 #ifndef OutputBaseFilename
-#define OutputBaseFilename "LumeSetup-1.1.6"
+#define OutputBaseFilename "cleardesktop-setup-1.1.6"
 #endif
 #ifndef IconFile
 #error IconFile must be supplied by package-original-pages.ps1
@@ -37,9 +37,9 @@ SignedUninstallerDir={#SignedUninstallerDirectory}
 SignToolRetryCount=1
 #endif
 AppId={{8B29B016-65A4-4F35-8F0A-F6D7B9C10101}
-AppName=Lume
+AppName=cleardesktop
 AppVersion=1.1.6
-AppPublisher=Lume
+AppPublisher=cleardesktop
 AppPublisherURL=https://lumedesktop.com/
 AppSupportURL=https://lumedesktop.com/
 AppUpdatesURL=https://lumedesktop.com/
@@ -47,7 +47,7 @@ DefaultDirName=D:\lume
 UsePreviousAppDir=yes
 UsePreviousTasks=yes
 UninstallLogMode=overwrite
-DefaultGroupName=Lume
+DefaultGroupName=cleardesktop
 DisableProgramGroupPage=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseFilename}
@@ -75,9 +75,9 @@ RestartApplications=no
 LanguageDetectionMethod=uilanguage
 ShowLanguageDialog=yes
 VersionInfoVersion=1.1.6
-VersionInfoCompany=Lume
-VersionInfoDescription=Lume Setup
-VersionInfoProductName=Lume
+VersionInfoCompany=cleardesktop
+VersionInfoDescription=cleardesktop Setup
+VersionInfoProductName=cleardesktop
 VersionInfoProductVersion=1.1.6
 
 [Languages]
@@ -152,7 +152,7 @@ Source: "{#SourceDir}\ui-integrity.stamp"; DestDir: "{app}"; Flags: ignoreversio
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加快捷方式："
 
 [Registry]
-Root: HKLM; Subkey: "Software\Classes\lume"; ValueType: string; ValueName: ""; ValueData: "URL:Lume"
+Root: HKLM; Subkey: "Software\Classes\lume"; ValueType: string; ValueName: ""; ValueData: "URL:cleardesktop"
 Root: HKLM; Subkey: "Software\Classes\lume"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKLM; Subkey: "Software\Classes\lume\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\LumeShell.exe,0"
 Root: HKLM; Subkey: "Software\Classes\lume\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\LumeShell.exe"" --login-callback ""%1"""
@@ -162,11 +162,11 @@ Root: HKLM; Subkey: "Software\Classes\lume\shell\open\command"; ValueType: strin
 Type: files; Name: "{app}\LumeMinimizeHook*.dll.*.old"
 
 [Icons]
-Name: "{group}\Lume"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"
-Name: "{autodesktop}\Lume"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"; Tasks: desktopicon
+Name: "{group}\cleardesktop"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"
+Name: "{autodesktop}\cleardesktop"; Filename: "{app}\LumeShell.exe"; WorkingDir: "{app}"; IconFilename: "{app}\LumeShell.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\LumeShell.exe"; Description: "运行 Lume"; Flags: postinstall nowait skipifsilent; Check: IsVerifiedLumeStart
+Filename: "{app}\LumeShell.exe"; Description: "运行 cleardesktop"; Flags: postinstall nowait skipifsilent; Check: IsVerifiedLumeStart
 Filename: "{app}\LumeShell.exe"; Flags: nowait skipifnotsilent runasoriginaluser; Check: IsVerifiedLumeUpdate
 
 [Code]
@@ -320,7 +320,10 @@ begin
       if CompareText(RunCommand, '"' + ExpandConstant('{app}\LumeShell.exe') + '" --tray-only') = 0 then
         RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Lume');
     end;
-    { The logon task Lume keeps beside the Run entry (startup_task.cpp). }
+    { Logon task from startup_task.cpp. Also remove the name used before cleardesktop. }
+    Exec(ExpandConstant('{sys}\schtasks.exe'),
+      '/Delete /TN "cleardesktop Startup (' + GetUserNameString + ')" /F', '', SW_HIDE,
+      ewWaitUntilTerminated, ResultCode);
     Exec(ExpandConstant('{sys}\schtasks.exe'),
       '/Delete /TN "Lume Startup (' + GetUserNameString + ')" /F', '', SW_HIDE,
       ewWaitUntilTerminated, ResultCode);

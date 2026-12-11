@@ -32,17 +32,17 @@ var
   ResultCode: Integer;
 begin
   Result := '';
-  Log('正在关闭此安装目录中的旧版 Lume。');
+  Log('正在关闭此安装目录中的旧版 cleardesktop。');
   try
     ExtractTemporaryFile('LumeSetupShutdown.exe');
     if not Exec(ExpandConstant('{tmp}\LumeSetupShutdown.exe'),
       '--directory "' + ExpandConstant('{app}\.') + '"',
       ExpandConstant('{tmp}'), SW_HIDE, ewWaitUntilTerminated, ResultCode) then
-      Result := '无法启动 Lume 退出工具，请重试安装。'
+      Result := '无法启动 cleardesktop 退出工具，请重试安装。'
     else if ResultCode = 2 then
       Result := '无法验证此安装目录，请选择有效的安装文件夹后重试。安装文件尚未更改。'
     else if (ResultCode <> 0) and (ResultCode <> 10) then
-      Result := '未能关闭此安装目录中的 Lume，请退出旧版后重试。安装文件尚未更改。';
+      Result := '未能关闭此安装目录中的 cleardesktop，请退出旧版后重试。安装文件尚未更改。';
     Log('Lume 退出工具结果：' + IntToStr(ResultCode));
     if Result = '' then
     begin
@@ -51,6 +51,6 @@ begin
     end;
   except
     Log(GetExceptionMessage);
-    Result := '无法运行 Lume 退出工具，请重试安装。';
+    Result := '无法运行 cleardesktop 退出工具，请重试安装。';
   end;
 end;

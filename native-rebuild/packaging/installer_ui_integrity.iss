@@ -66,7 +66,7 @@ procedure UiIntegrityFinishPage(CurPageID: Integer);
 begin
   if (CurPageID = wpFinished) and (not UiFilesVerified) then
   begin
-    WizardForm.FinishedLabel.Caption := '界面文件未能通过校验，Lume 尚未启动。请重新运行安装包修复。';
+    WizardForm.FinishedLabel.Caption := '界面文件未能通过校验，cleardesktop 尚未启动。请重新运行安装包修复。';
     WizardForm.RunList.Visible := False;
   end;
 end;

@@ -182,7 +182,7 @@ int main() {
         const std::vector<RunningApp> other{{"C:\\Apps\\editor.exe", "Editor"}};
         const auto open = DockItemsFor(manager, targets, other, key, executable, true);
         Check(open.size() == 6 && open[3].kind == Kind::Separator && open[4].name == "Editor" &&
-              open[5].kind == Kind::Running && open[5].path == executable && open[5].name == "Lume" && open[5].running,
+              open[5].kind == Kind::Running && open[5].path == executable && open[5].name == "cleardesktop" && open[5].running,
               "open manager appears after other running programs even when its pin is hidden");
         const auto closed = DockItemsFor(manager, targets, other, key, executable, false);
         Check(closed.size() == 5 && closed.back().name == "Editor", "closed manager leaves the running section");

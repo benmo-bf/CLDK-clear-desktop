@@ -62,7 +62,7 @@ struct ScreenshotEditor::Impl {
     struct Pin {
         Impl* owner=nullptr;HWND window=nullptr;Image image;float zoom=1;POINT offset{};
         ~Pin(){if(window)DestroyWindow(window);}
-        void Save(){if(!owner->Save(window,image)&&GetLastError()!=ERROR_CANCELLED)MessageBoxW(window,L"\u4fdd\u5b58\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u6216\u66f4\u6362\u76ee\u5f55",L"Lume",MB_OK|MB_ICONWARNING);}
+        void Save(){if(!owner->Save(window,image)&&GetLastError()!=ERROR_CANCELLED)MessageBoxW(window,L"\u4fdd\u5b58\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u6216\u66f4\u6362\u76ee\u5f55",L"cleardesktop",MB_OK|MB_ICONWARNING);}
         static LRESULT CALLBACK Proc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             auto* self=reinterpret_cast<Pin*>(GetWindowLongPtrW(hwnd,GWLP_USERDATA));
             if(message==WM_NCCREATE){self=static_cast<Pin*>(reinterpret_cast<CREATESTRUCTW*>(l)->lpCreateParams);self->window=hwnd;SetWindowLongPtrW(hwnd,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(self));}

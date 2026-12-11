@@ -74,7 +74,7 @@ bool NativeHomeWindow::Create(HINSTANCE instance, ui::HomeScreenModel& model,
     windowClass.hIconSm = windowClass.hIcon;
     if (!RegisterClassExW(&windowClass) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return false;
 
-    window_ = CreateWindowExW(0, kWindowClass, L"Lume", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
+    window_ = CreateWindowExW(0, kWindowClass, L"cleardesktop", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                               CW_USEDEFAULT, CW_USEDEFAULT, 1180, 790, nullptr, nullptr, instance_, this);
     return window_ != nullptr;
 }

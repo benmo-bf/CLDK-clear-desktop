@@ -69,7 +69,7 @@ $packageRoot = Join-Path $repoRoot ('build-artifacts\native-rebuild\package-orig
 $stage = Join-Path $packageRoot 'stage'
 $outputRoot = Join-Path $packageRoot 'output'
 $extractRoot = Join-Path $packageRoot 'extracted'
-$outputName = 'LumeSetup-1.1.6.exe'
+$outputName = 'cleardesktop-setup-1.1.6.exe'
 $output = Join-Path $OutputDirectory $outputName
 # LUME_ISCC / LUME_INNOUNP select other installs of Inno Setup 6 and innounp.
 $iscc = if ($env:LUME_ISCC) { $env:LUME_ISCC } else { Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe' }
@@ -573,7 +573,7 @@ if ($WallpaperValidationOnly) {
 "@ -Encoding utf8
 }
 $iss = Join-Path $repoRoot 'native-rebuild\packaging\LumeSetup.iss'
-$icon = Join-Path $repoRoot 'native-rebuild\packaging\lume.ico'
+$icon = Join-Path $repoRoot 'native-rebuild\packaging\cleardesktop.ico'
 $shutdownHelper = Join-Path $releaseRoot 'LumeSetupShutdown.exe'
 Complete-PackagePhase 'stage-and-source-hashes'
 $notificationIdentityHashArgument = if ($notificationIdentityPackageHash) { $notificationIdentityPackageHash } else { '' }

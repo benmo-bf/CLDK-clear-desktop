@@ -187,7 +187,7 @@ struct UpdatePresenter::Impl : std::enable_shared_from_this<Impl> {
                 style.flags = DT_NOPREFIX | (centered ? DT_SINGLELINE | DT_CENTER | DT_VCENTER : DT_WORDBREAK);
                 direct_write::Draw(g, value, rect, Gdiplus::Color(alpha, 255, 255, 255), style);
             };
-            text(L"Lume", false, {14.f, 17.f, closeRect.X - 22.f, 24.f}, 240);
+            text(L"cleardesktop", false, {14.f, 17.f, closeRect.X - 22.f, 24.f}, 240);
             text(Title(), true, titleRect, 255);
             const auto clip = g.Save();
             g.SetClip(detailRect);
