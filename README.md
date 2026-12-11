@@ -1,5 +1,26 @@
 # Lume Desktop
 
+本仓库是修改版，不是官方 Lume。原作者是 **Lume 作者**，原仓库是 [HloongDev/Lumedesktop](https://github.com/HloongDev/Lumedesktop)。“Lume”名称、标志和图标不在 AGPL 授权范围内，仍归原作者。
+
+## 原作者
+
+- 著作权：Copyright (C) 2026 Lume 作者
+- 原仓库：https://github.com/HloongDev/Lumedesktop
+- 许可：GNU AGPL-3.0，全文见 [`LICENSE`](LICENSE)。第三方组件仍按各自许可，见 [`THIRD-PARTY.md`](THIRD-PARTY.md)
+- 修改起点：上游公开源码。[`SOURCE-REVISION.txt`](SOURCE-REVISION.txt) 记为 1.1.6，提交 `a38f30bf86b495d70ab45ba488acd088090ac44e`，导出时间 2026-12-05
+
+## 本仓库改了什么
+
+修改时间 2026-12-11，仓库 [benmo-bf/lumedesktopplus](https://github.com/benmo-bf/lumedesktopplus)。其余功能仍是原作者的代码。
+
+- **收纳项右键改为 Windows 菜单。** 点在文件、文件夹或快捷方式上打开系统菜单，底部加「移出收纳」，只去掉收纳条目，不删除文件。标题、标签和空白处仍是原来的收纳菜单。选中图标后按菜单键或 Shift+F10 走同一条路径。见 `native-rebuild/platform/windows/organizer/shell_context_menu.cpp`、`native-rebuild/apps/shell/organizer_session.cpp`。
+- **Windows 11 先出简略菜单。** 系统版本不低于 22000、且没有按着 Shift 时，菜单是未展开的简略项，并跟随系统应用的明暗色。按住 Shift，或点「显示更多选项」，才打开完整菜单。见 `shell_context_menu.cpp`。
+- **收纳可以放此电脑、回收站、控制面板。** 第一次启动放进默认「桌面」集合；删掉后不会自动加回。空白处菜单「添加系统图标」可以再加。这三项按 shell 命名空间快捷方式保存，右键是它们自己的系统菜单。见 `organizer_session.cpp`、`native-rebuild/core/organizer/organizer_model.h`、`native-rebuild/core/organizer/organizer_store.cpp`、`native-rebuild/platform/windows/widget_ui/LumeWidgetMenu.cpp`。
+- **快捷方式不显示箭头角标。** 收纳里的快捷方式图标不叠加系统箭头。程序启动时向当前用户的 `Shell Icons\29` 写入一张空白图标（`%LOCALAPPDATA%\Lume\no-shortcut-arrow.ico`），桌面上的箭头也会消失；资源管理器里的快捷方式箭头会一起消失。没有写 HKLM。见 `native-rebuild/apps/shell/main.cpp`。
+- **只为了在这台机器上编译和打包。** `native-rebuild/tools/build-folia-runtime.ps1` 避开 Windows PowerShell 5.1 把 npm 警告当成失败。`native-rebuild/packaging/webview2-runtime.json` 改成 2026-12-11 这份微软已签名的 WebView2 引导包哈希。`native-rebuild/music-runtime/package.json` 与 `package-lock.json` 里酷狗依赖的压缩包改经 `gh-proxy.com` 下载，内容哈希未改。
+
+---
+
 这是 Lume Windows 桌面客户端（壁纸、桌面组件、任务栏、Dock、灵动岛、音乐等）的源码。
 本次导出的版本和源码提交写在 [`SOURCE-REVISION.txt`](SOURCE-REVISION.txt)。
 源码同步与官网安装包发布分别进行；同版本号也可能包含后续修复，请用源码提交号区分快照。
